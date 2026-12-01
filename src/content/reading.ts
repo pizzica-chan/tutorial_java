@@ -1075,7 +1075,7 @@ r1187 | sato-t | 2026-03-12 10:14:22 +0900 | 1 line
         },
         {
           type: "p",
-          text: "`title` は Controller のリクエストパラメータとして始まり、そのまま `RequestService.create` の引数として渡り、`request.setTitle(title)` でエンティティに代入されます。この `request` は `requestMapper.insert(request)` へそのまま渡り、Mapper の XML では `#{title}` として SQL に埋め込まれます。",
+          text: "`title` は Controller のリクエストパラメータとして始まり、そのまま `RequestService.create` の引数として渡り、`request.setTitle(title)` で Entity に代入されます。この `request` は `requestMapper.insert(request)` へそのまま渡り、Mapper の XML では `#{title}` として SQL に埋め込まれます。",
         },
         {
           type: "code",
