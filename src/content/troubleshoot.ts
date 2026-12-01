@@ -2709,7 +2709,7 @@ docker compose run --build --service-ports --name shinsei-hang -e SPRING_PROFILE
       blocks: [
         {
           type: "p",
-          text: "DB 以外にも、画面の外へ出る処理があります。画面の操作によるリクエストが自分のアプリまで届いていても、外部の応答待ちや接続失敗で止まることがあります。",
+          text: "DB 以外にも、アプリの外へ出る処理があります。画面の操作によるリクエストが自社アプリまで届いていても、外部の応答待ちや接続失敗で止まることがあります。",
         },
         {
           type: "ul",
@@ -2721,16 +2721,16 @@ docker compose run --build --service-ports --name shinsei-hang -e SPRING_PROFILE
         },
         {
           type: "p",
-          text: "外部 API とは、自社アプリの外にある HTTP API や、SMTP（メールの送信）・SFTP（ファイルの転送）のような別プロセスへの接続の総称です。社内の人事マスタ API も、クラウドの通知 API も、これに含まれます。",
+          text: "外部 API とは、自社アプリの外にある HTTP API や、SMTP（メールの送信）・SFTP（ファイルの転送）のような外部のサーバへの接続の総称です。社内の人事マスタ API も、クラウドの通知 API も、これに含まれます。",
         },
         {
           type: "table",
           headers: ["症状", "外部を疑う手がかり"],
           rows: [
             ["画面の読み込みが終わらない、タイムアウト", "ログの 2 行のあいだだけ数秒〜数十秒空く。DB の SQL はすぐ終わっている"],
-            ["業務エラー文だけ出て、スタックが短い", "メッセージに外部サービス名や連携失敗の文言がある"],
-            ["検証用環境だけ成功、本番だけ失敗", "接続先 URL、認証情報、FW、モックの有無が環境で違う"],
-            ["データの一部だけ古い・空", "DB は更新されたが、表示用に別 API から値を取る処理が失敗している"],
+            ["画面やログに、アプリが用意したエラーメッセージだけが出て、スタックトレースが短い", "メッセージに外部サービス名や連携失敗の文言がある"],
+            ["検証用環境だけ成功、本番だけ失敗", "接続先 URL、認証情報、FW が環境で違う。ローカルや検証用環境だけモックにしていることもある"],
+            ["データの一部だけ空", "件数やステータスは DB と合うのに、社員名や部署名だけが空"],
             ["承認は成功したのに通知が来ない", "DB 更新のログはある。そのあと MailService や通知 API の行が無い、または ERROR"],
           ],
         },
@@ -2748,7 +2748,7 @@ docker compose run --build --service-ports --name shinsei-hang -e SPRING_PROFILE
           highlightLines: [4],
           highlightKind: "error",
           code: `04:12:03.200 INFO  ... RequestService : approve start requestId=12
-04:12:03.205 DEBUG ... RequestMapper : <==      Total: 1
+04:12:03.205 DEBUG ... RequestMapper : <==    Updates: 1
 04:12:03.206 INFO  ... RequestService : db updated requestId=12
 04:12:08.910 ERROR ... NotificationClient : POST https://notify.example.internal/api/send failed
 org.springframework.web.client.ResourceAccessException: I/O error on POST request ...
@@ -2764,21 +2764,21 @@ org.springframework.web.client.ResourceAccessException: I/O error on POST reques
         },
         {
           type: "table",
-          headers: ["確認", "理由"],
+          headers: ["確認", "理由・例"],
           rows: [
             ["ソースで外部呼び出し箇所を特定する", "RestTemplate、WebClient、Feign、HttpClient、メール送信クラスなど。名前はプロジェクト次第"],
             ["`application.yml` の URL・タイムアウト・認証", "プロファイルごとに向き先が違うことがある"],
             ["モックやスタブの有無", "ローカルだけ偽の応答を返し、検証用環境では本物につなぐ構成がある"],
             ["アプリサーバからの疎通", "開発 PC の curl が通っても、サーバからは FW で閉じていることがある → 「ネットワークの疎通確認」"],
             ["外部の応答本文", "200 でも JSON の形が違うと、パース例外になる"],
-            ["リトライや非同期", "画面には成功と出たが、あとから通知だけ失敗している"],
+            ["リトライや非同期", "画面に成功と出ても、あとから通知だけ失敗していることがある"],
           ],
         },
         {
           type: "callout",
           kind: "note",
           title: "ブラウザの Network タブだけでは足りない",
-          text: "Network タブで見えるのは、ブラウザと自社アプリの間です。アプリから外部 API へ出る通信は、通常そこでは確認できません。サーバ側のログ、または調査用に URL とステータスコードだけ一時的に出しましょう。",
+          text: "Network タブで見えるのは、ブラウザと自社アプリの間です。アプリから外部 API へ出る通信は、通常そこでは確認できません。サーバ側のログを確認するか、調査用に URL とステータスコードを一時的にログへ出しましょう。",
         },
         {
           type: "h2",
@@ -2796,7 +2796,7 @@ org.springframework.web.client.ResourceAccessException: I/O error on POST reques
           type: "callout",
           kind: "trap",
           title: "DB を直しても直らない",
-          text: "一覧の件数やステータスは DB で説明できるのに、社員名や部署名だけが空のときは、別システムのマスタ API が失敗していることがあります。SQL だけを見続けないでください。",
+          text: "社員名や部署名を別システムのマスタ API から取っている画面では、その API が失敗しても、SQL のログには何も異常が出ません。SQL だけを見続けず、外部呼び出しの行を探しましょう。",
         },
         {
           type: "h2",
@@ -2810,18 +2810,23 @@ org.springframework.web.client.ResourceAccessException: I/O error on POST reques
           type: "table",
           headers: ["ログや症状", "疎通確認でやること"],
           rows: [
-            ["connection timed out、Read timed out", "アプリが動いているホストから、外部のホスト名・ポートへ TCP が開くか"],
-            ["Connection refused", "ホストまでは届いたが、そのポートで待ち受けが無い。URL のポート番号と向き先を再確認"],
+            ["connect timed out、Connection timed out", "アプリが動いているホストから、外部のホスト名・ポートへ TCP が開くか"],
+            ["Read timed out", "TCP の接続はできているので、疎通確認は成功することが多い。外部側の処理時間と、アプリのタイムアウトの設定を確認する。タイムアウトを設定していないと、このエラーも出ずに待ち続けることがある"],
+            ["Connection refused", "そのポートで待ち受けが無いことが多い。FW の設定によっては同じ表示になる。URL のポート番号と向き先を再確認"],
             ["UnknownHostException、名前解決できない", "ping や nslookup でホスト名が引けるか"],
-            ["SSLHandshakeException、証明書エラー", "`curl -vk` で HTTPS まで届くか。TLS はアプリより手前で失敗することもある"],
-            ["開発 PC の curl は 200、サーバ上のアプリだけ失敗", "打つ場所をアプリサーバに変える。経路と FW が PC と違う"],
+            ["SSLHandshakeException、証明書エラー", "`-k` を付けずに `curl -v` で証明書の検証が通るか。curl が通っても、Java は独自のトラストストア（`cacerts`）を使うので失敗することがある"],
+            ["開発 PC の curl は 200、サーバ上のアプリだけ失敗", "打つ場所をアプリサーバに変える。経路と FW が PC と違うことがある"],
           ],
+        },
+        {
+          type: "h2",
+          text: "調査の手順",
         },
         {
           type: "ol",
           items: [
             "再現操作の時刻で、Controller → Service → Mapper の順をログで確認する",
-            "SQL のあとに時間が空く、または ERROR が外部クライアント付近なら、範囲を外部に絞る",
+            "SQL のあとに時間が空いているか、外部を呼ぶクラス（`NotificationClient` など）で ERROR が出ていれば、範囲を外部に絞る",
             "設定の URL と、検証用環境と本番の差分を見る",
             "接続エラー・タイムアウトなら「ネットワークの疎通確認」。アプリサーバから外部へ ping / TCP / curl する",
             "外部側の障害情報やメンテナンス予定も確認する",
