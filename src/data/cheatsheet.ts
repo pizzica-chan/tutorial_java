@@ -14,6 +14,8 @@ export type CheatGroup = {
 export type CheatSection = {
   id: string;
   title: string;
+  /** ページ上部の章リンクに出す短い名前 */
+  shortTitle: string;
   groups: CheatGroup[];
 };
 
@@ -21,6 +23,7 @@ export const cheatSheet: CheatSection[] = [
   {
     id: "linux",
     title: "1. Linux 調査コマンド",
+    shortTitle: "Linux",
     groups: [
       {
         title: "サーバに入る・ファイルを見る",
@@ -144,6 +147,7 @@ export const cheatSheet: CheatSection[] = [
   {
     id: "git",
     title: "2. Git 調査コマンド",
+    shortTitle: "Git",
     groups: [
       {
         title: "いつ、誰が、何を変えたか",
@@ -178,6 +182,7 @@ export const cheatSheet: CheatSection[] = [
   {
     id: "sql",
     title: "3. SQL 調査（EXPLAIN・ログ・ロック）",
+    shortTitle: "SQL",
     groups: [
       {
         title: "テーブル定義を確認する",
@@ -211,6 +216,7 @@ export const cheatSheet: CheatSection[] = [
   {
     id: "http",
     title: "4. HTTP・ネットワーク確認",
+    shortTitle: "HTTP・ネットワーク",
     groups: [
       {
         title: "層ごとに確認する（ping → TCP → HTTP）",
@@ -266,6 +272,7 @@ export const cheatSheet: CheatSection[] = [
   {
     id: "jvm",
     title: "5. JVM（スレッド・GC・メモリ）",
+    shortTitle: "JVM",
     groups: [
       {
         title: "スレッドダンプ（処理が返ってこない、CPU 使用率が下がらないとき）",
