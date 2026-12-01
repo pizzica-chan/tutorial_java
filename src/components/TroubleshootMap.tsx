@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { causeHints, troubleshootMap, type CauseSide, type MapLeaf } from "../data/troubleshootMap";
 import { TextWithTerms } from "./TextWithTerms";
 import { Icon } from "./Icon";
+import { normalizeForSearch } from "../lib/searchNormalize";
 
 const HEADING_ID = "troubleshoot-map-heading";
 
@@ -11,11 +12,6 @@ const causeSlug: Record<CauseSide, string> = {
   ネットワーク: "network",
   サーバ: "server",
 };
-
-/** 検索用に、コードスパンの記号と全角半角・大小文字の違いを潰す */
-function normalize(value: string): string {
-  return value.replaceAll("`", "").normalize("NFKC").toLowerCase();
-}
 
 type Hit = { groupId: string; groupLabel: string; index: number; leaf: MapLeaf };
 
@@ -27,7 +23,7 @@ const allLeaves: Hit[] = troubleshootMap.flatMap((group) =>
 const searchText = new Map<MapLeaf, string>(
   allLeaves.map(({ groupLabel, leaf }) => [
     leaf,
-    normalize([groupLabel, leaf.symptom, leaf.check, leaf.tells, ...leaf.cause, ...(leaf.keywords ?? [])].join("\n")),
+    normalizeForSearch([groupLabel, leaf.symptom, leaf.check, leaf.tells, ...leaf.cause, ...(leaf.keywords ?? [])].join("\n")),
   ]),
 );
 
@@ -54,7 +50,7 @@ export function TroubleshootMap() {
   const trimmed = query.trim();
 
   const hits = useMemo(() => {
-    const needle = normalize(trimmed);
+    const needle = normalizeForSearch(trimmed);
     if (!needle) return [];
     return allLeaves.filter((hit) => searchText.get(hit.leaf)?.includes(needle));
   }, [trimmed]);

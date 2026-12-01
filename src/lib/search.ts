@@ -9,6 +9,7 @@ import { cheatSheet, cheatSheetAnchors } from "../data/cheatsheet";
 import { devtools, devtoolsAnchors, devtoolsRowText } from "../data/devtools";
 import { eclipseSections, eclipseTipText } from "../data/eclipse";
 import { troubleshootMap } from "../data/troubleshootMap";
+import { normalizeForSearch, normalizeWithOrigin, stripCodeMarks } from "./searchNormalize";
 
 export type SearchHit = {
   href: string;
@@ -16,14 +17,6 @@ export type SearchHit = {
   crumb: string;
   snippet: string;
 };
-
-function stripCodeMarks(value: string): string {
-  return value.replaceAll("`", "");
-}
-
-function normalizeForSearch(value: string): string {
-  return stripCodeMarks(value).normalize("NFKC").toLowerCase();
-}
 
 /** 一致した箇所へ飛ぶための本文の一区切り。anchor が無いものはページの先頭を指す */
 type Part = { anchor?: string; text: string };
@@ -251,20 +244,17 @@ const documents: Doc[] = [
 ];
 
 function snippetAround(original: string, needle: string) {
-  const source = stripCodeMarks(original);
-  const lower = source.toLowerCase();
-  let at = lower.indexOf(needle);
-  if (at < 0) {
-    const normalized = source.normalize("NFKC").toLowerCase();
-    at = normalized.indexOf(needle);
-    if (at < 0 || source.length !== normalized.length) {
-      return source.replace(/\s+/g, " ").slice(0, 88);
-    }
-  }
-  const start = Math.max(0, at - 22);
-  const end = Math.min(source.length, at + needle.length + 52);
-  const slice = source.slice(start, end).replace(/\s+/g, " ").trim();
-  return `${start > 0 ? "…" : ""}${slice}${end < source.length ? "…" : ""}`;
+  const flatten = (value: string) => stripCodeMarks(value).replace(/\s+/g, " ");
+  const { text, origin } = normalizeWithOrigin(original);
+  const at = text.indexOf(needle);
+  if (at < 0) return flatten(original).slice(0, 88);
+  // 正規化で詰めた空白や外した ` の分を、元の文字列の位置に戻して切り出す
+  const from = origin[at];
+  const to = at + needle.length < origin.length ? origin[at + needle.length] : original.length;
+  const start = Math.max(0, from - 22);
+  const end = Math.min(original.length, to + 52);
+  const slice = flatten(original.slice(start, end)).trim();
+  return `${start > 0 ? "…" : ""}${slice}${end < original.length ? "…" : ""}`;
 }
 
 export function searchSite(query: string): SearchHit[] {
@@ -291,12 +281,13 @@ export function searchSite(query: string): SearchHit[] {
         href: segment?.anchor ? `${doc.href}#${segment.anchor}` : doc.href,
         title: doc.title,
         crumb: doc.crumb,
-        snippet: snippetAround(titleHit ? doc.title : (segment?.text ?? doc.text), needle),
+        snippetSource: titleHit ? doc.title : (segment?.text ?? doc.text),
         rank,
       };
     })
-    .filter((hit): hit is SearchHit & { rank: number } => hit !== null)
+    .filter((hit) => hit !== null)
     .sort((a, b) => a.rank - b.rank || a.title.localeCompare(b.title, "ja"))
     .slice(0, 24)
-    .map(({ rank: _rank, ...hit }) => hit);
+    // 抜粋を作る処理は 1 文字ずつ正規化して時間がかかるので、表示する分だけ作る
+    .map(({ rank: _rank, snippetSource, ...hit }) => ({ ...hit, snippet: snippetAround(snippetSource, needle) }));
 }
