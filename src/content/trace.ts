@@ -142,7 +142,7 @@ FROM t_request r JOIN t_user a ON a.id = r.applicant_id LEFT JOIN t_user v ON v.
       blocks: [
         {
           type: "p",
-          text: "JPA（Hibernate）では、エンティティの定義や取得処理をもとに SQL が生成されるため、実行された SQL がそのままソースに書かれているとは限りません。ここでは、MyBatis の例で使った `t_request` から、JPA（Hibernate）でデータを取得する例を見ていきます。",
+          text: "JPA（Hibernate）では、Entity の定義や取得処理をもとに SQL が生成されるため、実行された SQL がそのままソースに書かれているとは限りません。ここでは、MyBatis の例で使った `t_request` から、JPA（Hibernate）でデータを取得する例を見ていきます。",
         },
         {
           type: "code",
@@ -155,7 +155,7 @@ FROM t_request r JOIN t_user a ON a.id = r.applicant_id LEFT JOIN t_user v ON v.
         },
         {
           type: "p",
-          text: "この SELECT で全文検索しても、プロジェクト内にはありません。r1_0 は Hibernate が付けた別名です。テーブル名 `t_request` で検索すると、Entity の `@Table` がヒットします。",
+          text: "この SQL は Hibernate が組み立てたものなので、文をそのまま全文検索しても、プロジェクト内ではヒットしません。`r1_0` も Hibernate が付けた別名です。テーブル名 `t_request` で検索すると、Entity の `@Table` がヒットします。",
         },
         {
           type: "code",
@@ -176,31 +176,31 @@ public class Request {
         },
         {
           type: "p",
-          text: "発行しているのは Repository です。書き方で、ソースに SQL があるかが変わります。",
+          text: "ログに出た SQL は、Repository のメソッドを呼んだときに実行されます。Repository のメソッドの書き方は主に次の 3 通りです。書き方によって、ソースに SQL が書かれているかどうかが変わります。",
         },
         {
           type: "code",
           title: "RequestRepository.java（JPA の例）",
           lang: "java",
-          highlightLines: [9, 10, 11],
+          highlightLines: [3, 6, 7],
           code: `public interface RequestRepository extends JpaRepository<Request, Long> {
+  // ① メソッド名だけで書く。SQL はこの名前をもとに組み立てられる
   List<Request> findByApplicantId(Long applicantId);
-  // メソッド名から組み立てる。SQL の文字列は無い
 
+  // ② JPQL。テーブル名・カラム名ではなく、Entity のクラス名とフィールド名で書く
   @Query("SELECT r FROM Request r WHERE r.applicantId = :userId")
   List<Request> findMine(@Param("userId") Long userId);
-  // JPQL。FROM は Request で、実行された SQL の t_request とは一致しない
 
+  // ③ nativeQuery。DB に送る SQL とほぼ同じ文を書く
   @Query(
       value = "SELECT * FROM t_request WHERE applicant_id = :userId",
       nativeQuery = true)
   List<Request> findMineNative(@Param("userId") Long userId);
-  // nativeQuery。実行された SQL に近い文がソースにある
 }`,
         },
         {
           type: "p",
-          text: "メソッド名だけ、または JPQL なら、実行された SQL では見つかりません。`t_request` で Entity を見つけ、参照検索で呼び出し元を辿りましょう。`nativeQuery` なら、実行された SQL に近い文で MyBatis と同じように検索できます。",
+          text: "① と ② はログの SQL で検索してもヒットしません。`t_request` で Entity を見つけ、参照検索で呼び出し元を辿りましょう。③ の `nativeQuery` なら、ログの SQL に近い文がソースにあるので、MyBatis と同じように検索できます。",
         },
         {
           type: "h2",
