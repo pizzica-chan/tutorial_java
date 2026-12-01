@@ -1319,11 +1319,234 @@ td {
   min-width: 140px;
 }
 
-.table-wrap th.cheat-env,
-.table-wrap td.cheat-env {
+/* 表ごとに列の幅が変わらないよう、全部の表で同じ幅にする */
+.cheat-table {
+  table-layout: fixed;
+}
+
+.cheat-col-cmd {
+  width: 40%;
+}
+
+.cheat-col-env {
+  width: 9.5em;
+}
+
+.table-wrap .cheat-table th,
+.table-wrap .cheat-table td {
   min-width: 0;
-  width: 1%;
+}
+
+.table-wrap td.cheat-env {
   white-space: nowrap;
+}
+
+.cheat-cmd {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.cheat-cmd-lines {
+  flex: 1;
+  min-width: 0;
+}
+
+.cheat-cmd-lines > div + div {
+  margin-top: 4px;
+}
+
+/* 空白の位置でだけ折り返す。1 語がセルより長いときだけ、語の途中で折り返す */
+.code-token {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cheat-copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -3px -4px -3px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--quiet);
+  background: transparent;
+  cursor: pointer;
+}
+
+.cheat-copy:hover,
+.cheat-copy:focus-visible {
+  border-color: var(--line-strong);
+  color: var(--amber);
+  background: var(--panel);
+}
+
+.cheat-copy.is-copied {
+  color: var(--teal);
+}
+
+.cheat-intro {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cheat-toolbar {
+  margin: 24px 0 8px;
+}
+
+/* 章リンクはページ内を移動するためのものなので、絞り込みのボタンと形を分けて文字のリンクにする */
+/* 2 行目の先頭に区切り線が来ないよう、折り返さずに横にスクロールする */
+.cheat-sections {
+  display: flex;
+  align-items: baseline;
+  overflow-x: auto;
+  margin-bottom: 10px;
+  padding-bottom: 4px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cheat-sections-label {
+  margin-right: 14px;
+  color: var(--quiet);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.cheat-sections a {
+  padding: 0 14px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--amber);
+  text-decoration: none;
+}
+
+.cheat-sections-label + a {
+  padding-left: 0;
+  border-left: none;
+}
+
+.cheat-sections a:hover,
+.cheat-sections a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cheat-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.cheat-filter-field {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.cheat-filter-icon {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  color: var(--quiet);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.cheat-filter-field input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  border: 1px solid var(--line-strong);
+  background: #eef6fa;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.cheat-filter-field input::placeholder {
+  color: var(--quiet);
+}
+
+/* 環境は 1 つだけ選ぶので、ボタンをつなげて 1 本の列にする。入らない幅では横にスクロールする */
+.cheat-env-filter {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.cheat-env-filter button {
+  flex: none;
+  padding: 8px 12px;
+  border: none;
+  border-left: 1px solid var(--line);
+  color: var(--paper-dim);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cheat-env-filter button:first-child {
+  border-left: none;
+}
+
+.cheat-env-filter button:hover {
+  color: var(--amber);
+  background: var(--panel-2);
+}
+
+.cheat-env-filter button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--amber);
+}
+
+.cheat-env-filter button:focus-visible {
+  outline: 2px solid var(--amber-2);
+  outline-offset: -2px;
+}
+
+.cheat-empty button {
+  padding: 4px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--paper-dim);
+  font: inherit;
+  font-size: 13px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cheat-empty button:hover {
+  border-color: var(--amber-2);
+  color: var(--amber);
+}
+
+.cheat-count {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cheat-empty {
+  margin: 28px 0;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  text-align: center;
+}
+
+.cheat-empty p {
+  margin: 0 0 10px;
 }
 
 .cheat-note {
@@ -1361,38 +1584,51 @@ td {
 
 /* 狭い幅では、文の長い表を1件ずつ縦に並べる */
 @media (max-width: 640px) {
-  .table-wrap .devtools-table thead {
+  .table-wrap :is(.devtools-table, .cheat-table) thead {
     display: none;
   }
 
-  .table-wrap .devtools-table,
-  .table-wrap .devtools-table tbody,
-  .table-wrap .devtools-table tr,
-  .table-wrap .devtools-table td {
+  .table-wrap :is(.devtools-table, .cheat-table),
+  .table-wrap :is(.devtools-table, .cheat-table) tbody,
+  .table-wrap :is(.devtools-table, .cheat-table) tr,
+  .table-wrap :is(.devtools-table, .cheat-table) td {
     display: block;
     width: auto;
     min-width: 0;
   }
 
-  .table-wrap .devtools-table tr {
+  .table-wrap :is(.devtools-table, .cheat-table) tr {
     padding: 8px 0;
     border-bottom: 1px solid var(--line);
   }
 
-  .table-wrap .devtools-table tr:last-child {
+  .table-wrap :is(.devtools-table, .cheat-table) tr:last-child {
     border-bottom: none;
   }
 
-  .table-wrap .devtools-table td {
+  .table-wrap :is(.devtools-table, .cheat-table) td {
     padding: 4px 12px;
     border-bottom: none;
   }
 
-  .table-wrap .devtools-table td::before {
+  .table-wrap :is(.devtools-table, .cheat-table) td::before {
     content: attr(data-label);
     display: block;
     color: var(--amber-2);
     font-size: 12px;
+  }
+
+  /* 環境は短いので、見出しと同じ行に並べる */
+  .table-wrap .cheat-table td.cheat-env::before {
+    display: inline;
+    margin-right: 10px;
+  }
+
+  /* 指で押しやすい大きさにする */
+  .cheat-copy {
+    width: 36px;
+    height: 36px;
+    margin: -6px -8px -6px 0;
   }
 }
 
