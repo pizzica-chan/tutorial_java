@@ -57,6 +57,7 @@ export type DiagramName =
   | "protocol-stack"
   | "template-rendered"
   | "template-fragment"
+  | "model-flash"
   | "sql-to-source";
 
 export type InvestigationFlowTrack = {

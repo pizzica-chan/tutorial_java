@@ -152,6 +152,14 @@ public class RequestController {
           type: "p",
           text: "`{id:[0-9]+}` と書くと、URL の `/requests/` に続く部分を、`id` という名前の値として受け取れます。`:[0-9]+` は、受け取る値を数字だけに限る指定です。`/requests/12` の `12` は数字なので、この Java メソッドが受けます。",
         },
+        {
+          type: "p",
+          text: "引数に付けるアノテーション（`@PathVariable` や `@RequestParam` など）と、リクエストのどこから値を取るかの対応は、Web の基礎の「リクエストのパラメータ」にある「Java 側で受け取る（Spring の例）」に一覧があります。",
+          link: {
+            label: "Java 側で受け取る（Spring の例）",
+            to: "/tracks/web/params#h-5",
+          },
+        },
         { type: "diagram", name: "mapping", caption: "コンテキストパス、クラスのパス、Java メソッドのパスをつなげると、アドレスバーの URL になります。" },
         {
           type: "p",

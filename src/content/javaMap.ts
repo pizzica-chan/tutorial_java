@@ -1319,6 +1319,59 @@ public ModelAndView list(@AuthenticationPrincipal LoginUser user) {
           text: "`@ModelAttribute` は、書く場所で意味が変わります。\n① 引数に付けると、送られてきたフォームの値をオブジェクトへ詰め、その同じオブジェクトを画面にも渡します。\n② メソッド自体に付けると（引数ではなく）、そのメソッドの戻り値を、Controller 内のどのリクエストでも毎回 Model に足します。\n同じ名前でも別の仕組みなので、混同しないでください。テンプレートを読むときは `${...}` のキー名だけ見れば十分です。",
         },
         {
+          type: "p",
+          text: "`Model` は、Spring がリクエストごとに作ります。Spring は Java メソッドを呼ぶ前に、この `Model` に値を入れておくことがあります。`@ModelAttribute` メソッドの戻り値や、リダイレクトの前に `addFlashAttribute` で載せた値です。",
+        },
+        {
+          type: "p",
+          text: "申請くんの `detail.html` は `${errorMessage}` を参照しています。",
+        },
+        {
+          type: "code",
+          title: "request/detail.html（抜粋）",
+          lang: "html",
+          code: `<p th:if="\${errorMessage}" class="flash error" th:text="\${errorMessage}">この申請は承認できません</p>`,
+        },
+        {
+          type: "p",
+          text: "ところが、`detail` の中に `errorMessage` を載せる行はありません。載せているのは承認の `approve` です。ステータスが PENDING ではない申請を承認しようとしたときに、`addFlashAttribute` で `errorMessage` を載せてから詳細へリダイレクトします。",
+        },
+        {
+          type: "code",
+          title: "RequestController.java（詳細と承認・抜粋）",
+          lang: "java",
+          highlightLines: [14, 15, 16],
+          code: `@GetMapping("/{id:[0-9]+}")
+public String detail(@PathVariable Long id, Model model, @AuthenticationPrincipal LoginUser user) {
+  model.addAttribute("requestItem", requestService.findById(id, user.getId()));
+  return "request/detail";
+}
+
+@PostMapping("/{id}/approve")
+public String approve(
+    @PathVariable Long id,
+    @AuthenticationPrincipal LoginUser user,
+    RedirectAttributes redirectAttributes) {
+  var request = requestService.findById(id, user.getId());
+  if (!"PENDING".equals(request.getStatus())) {
+    redirectAttributes.addFlashAttribute(
+        "errorMessage", "この申請は承認できません");
+    return "redirect:/requests/" + id;
+  }
+  requestService.approve(id, user.getId());
+  return "redirect:/requests";
+}`,
+        },
+        {
+          type: "diagram",
+          name: "model-flash",
+          caption: "例：承認済みの申請（ID 11）を承認しようとしたとき。",
+        },
+        {
+          type: "p",
+          text: "テンプレートのキー名が開いている Java メソッドの中に見つからないときは、同じ Controller の `@ModelAttribute` メソッドと、リダイレクト元の `addFlashAttribute` を探しましょう。",
+        },
+        {
           type: "h2",
           text: "よく見る Thymeleaf の属性",
         },
