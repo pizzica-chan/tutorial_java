@@ -3917,6 +3917,32 @@ th {
   .form-redirect-transfer code { font-size: 11px; }
 }
 
+.model-flash .td-boundary-label { margin: 0; }
+.model-flash .td-boundary-label code,
+.model-flash .td-heading code { font-size: 0.9em; overflow-wrap: anywhere; }
+.model-flash .td-timeline li:last-child { padding-bottom: 0; }
+.model-flash .td-card strong { color: var(--paper); font-weight: 700; }
+
+.model-flash-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(79, 176, 165, 0.45);
+  border-radius: 8px;
+  background: #e8f5f2;
+}
+
+.model-flash-state > span { color: var(--paper-dim); font-size: 12px; font-weight: 700; }
+
+.model-flash .model-flash-state code {
+  padding: 2px 8px;
+  border: 1px solid rgba(79, 176, 165, 0.45);
+  border-radius: 999px;
+  background: #fff;
+}
+
 .session-flow {
   --session-accent: #287c74;
   color: var(--text);

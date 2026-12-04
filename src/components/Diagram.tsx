@@ -4,7 +4,7 @@ import type { DiagramName } from "../types";
 import { TextWithTerms } from "./TextWithTerms";
 import { Icon, type IconName } from "./Icon";
 import { ThreadDumpAnatomy, ThreadDumpWait } from "./ThreadDumpDiagrams";
-import { FormSubmission, FormHandler, FormRedirect } from "./FormDiagrams";
+import { FormSubmission, FormHandler, FormRedirect, ModelFlash } from "./FormDiagrams";
 
 export function Diagram({ name, caption, anchorId }: { name: DiagramName; caption?: string; anchorId?: string }) {
   return (
@@ -73,6 +73,7 @@ const diagrams: Record<DiagramName, () => ReactElement> = {
   "protocol-stack": ProtocolStack,
   "template-rendered": TemplateRendered,
   "template-fragment": TemplateFragment,
+  "model-flash": ModelFlash,
   "sql-to-source": SqlToSource,
 };
 

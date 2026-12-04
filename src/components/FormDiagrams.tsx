@@ -76,6 +76,68 @@ export function FormHandler() {
   </div>;
 }
 
+function ModelState({ keys }: { keys: string[] }) {
+  return <div className="model-flash-state">
+    <span>Model の中身</span>
+    {keys.map((key) => <code key={key}>{key}</code>)}
+  </div>;
+}
+
+export function ModelFlash() {
+  return <div className="teaching-diagram model-flash">
+    <p className="td-heading">申請くん：<code>errorMessage</code> が <code>detail.html</code> に届くまで</p>
+    <div className="td-boundary">
+      <p className="td-boundary-label">1 回目のリクエスト <code>POST /shinsei/requests/11/approve</code></p>
+      <ol className="td-timeline">
+        <li>
+          <span className="td-number">1</span>
+          <div className="td-card">
+            <strong><code>approve</code> が <code>addFlashAttribute</code> を呼ぶ</strong>
+            <code>{'addFlashAttribute("errorMessage", "この申請は承認できません")'}</code>
+            <small>リダイレクト先へ渡す値として、Spring が預かる（既定ではセッションに保存）</small>
+          </div>
+        </li>
+        <li>
+          <span className="td-number">2</span>
+          <div className="td-card">
+            <strong><code>approve</code> がリダイレクトを返す</strong>
+            <code>{'return "redirect:/requests/" + id;'}</code>
+            <small>ブラウザには 302 と詳細の URL が返る</small>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div className="td-connector"><span aria-hidden="true">↓</span>ブラウザが詳細の URL を GET で開き直す</div>
+    <div className="td-boundary">
+      <p className="td-boundary-label">2 回目のリクエスト <code>GET /shinsei/requests/11</code></p>
+      <ol className="td-timeline">
+        <li>
+          <span className="td-number">3</span>
+          <div className="td-card">
+            <strong>Spring が <code>Model</code> を作り、預かった値を入れる</strong>
+            <ModelState keys={["errorMessage"]} />
+          </div>
+        </li>
+        <li>
+          <span className="td-number">4</span>
+          <div className="td-card">
+            <strong><code>detail</code> が呼ばれ、<code>requestItem</code> を載せる</strong>
+            <small>受け取った <code>model</code> にはもう <code>errorMessage</code> が入っている</small>
+            <ModelState keys={["errorMessage", "requestItem"]} />
+          </div>
+        </li>
+        <li>
+          <span className="td-number">5</span>
+          <div className="td-card">
+            <strong><code>detail.html</code> が <code>{"${errorMessage}"}</code> を表示する</strong>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <p className="td-footnote">1 回目と 2 回目は別のリクエストで、<code>Model</code> も別です。</p>
+  </div>;
+}
+
 export function FormRedirect() {
   const steps = [
     { method: "POST", detail: "/shinsei/requests", isCode: true, browser: "提出", server: <>申請を<wbr />登録</>, response: false },
