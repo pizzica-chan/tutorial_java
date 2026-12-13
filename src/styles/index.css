@@ -512,6 +512,16 @@ h2,
   font-size: 13px;
 }
 
+.btn-outline {
+  border-color: var(--line-strong);
+  color: var(--amber);
+  background: #ffffff;
+}
+
+.btn-outline:hover {
+  border-color: var(--amber);
+}
+
 .btn-ghost {
   border-color: var(--line-strong);
   color: var(--paper);
