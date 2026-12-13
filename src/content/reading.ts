@@ -433,6 +433,12 @@ mailService.notifyApplicant(request);`,
           text: "正規表現では、どんな文字がどう並んでいるかを、決まった書き方で表します。まずは下の例をそのまま貼って試しましょう。必要になった記法だけ覚えればよいです。",
         },
         {
+          type: "link",
+          href: "https://regex-builder.kitchen1217.workers.dev/",
+          label: "正規表現ビルダー",
+          note: "部品を選んで正規表現を組み立てると、意味を日本語で表示します。Java や JavaScript、`grep -E` などの書き方に切り替えて、手元の文字列にヒットするかも試せます。",
+        },
+        {
           type: "h2",
           text: "IDE で使う",
         },

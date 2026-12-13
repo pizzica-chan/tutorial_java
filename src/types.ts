@@ -83,7 +83,8 @@ export type Block =
   | { type: "table"; headers: string[]; rows: string[][]; empty?: string }
   | { type: "steps"; items: { title: string; text: string }[] }
   | { type: "investigation-flow"; items: InvestigationFlowItem[] }
-  | { type: "download"; href: string; label: string; note?: string };
+  | { type: "download"; href: string; label: string; note?: string }
+  | { type: "link"; href: string; label: string; note?: string };
 
 /**
  * レッスンの内容が、どの技術に固有の話かを示すタグ。
