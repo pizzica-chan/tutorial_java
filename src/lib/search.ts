@@ -97,6 +97,8 @@ function blockText(block: Block): string {
         .join("\n");
     case "widget":
       return widgetText(block.name);
+    case "link":
+      return [block.label, block.note].filter(Boolean).join("\n");
     default:
       return "";
   }
