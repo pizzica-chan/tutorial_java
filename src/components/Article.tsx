@@ -245,13 +245,15 @@ function BlockView({ block, anchorId }: { block: Block; anchorId: string }) {
     case "link":
       return (
         <p id={anchorId} className="download-block">
-          <a className="btn" href={block.href} target="_blank" rel="noopener noreferrer">
+          <a className="btn btn-outline" href={block.href} target="_blank" rel="noopener noreferrer">
             <Icon name="link" size={16} />
             {block.label}
+            <span aria-hidden="true">↗</span>
+            <span className="sr-only">（新しいタブで開く）</span>
           </a>
           {block.note ? (
             <span className="download-note">
-              <TextWithTerms text={block.note} />
+              <TextWithTerms text={block.note} highlight={false} />
             </span>
           ) : null}
         </p>

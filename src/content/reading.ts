@@ -435,7 +435,7 @@ mailService.notifyApplicant(request);`,
         {
           type: "link",
           href: "https://regex-builder.kitchen1217.workers.dev/",
-          label: "正規表現ビルダー",
+          label: "正規表現ビルダーを開く",
           note: "部品を選んで正規表現を組み立てると、意味を日本語で表示します。Java や JavaScript、`grep -E` などの書き方に切り替えて、手元の文字列にヒットするかも試せます。",
         },
         {
