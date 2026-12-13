@@ -242,6 +242,20 @@ function BlockView({ block, anchorId }: { block: Block; anchorId: string }) {
           ) : null}
         </p>
       );
+    case "link":
+      return (
+        <p id={anchorId} className="download-block">
+          <a className="btn" href={block.href} target="_blank" rel="noopener noreferrer">
+            <Icon name="link" size={16} />
+            {block.label}
+          </a>
+          {block.note ? (
+            <span className="download-note">
+              <TextWithTerms text={block.note} />
+            </span>
+          ) : null}
+        </p>
+      );
     default: {
       const _exhaustive: never = block;
       return _exhaustive;
