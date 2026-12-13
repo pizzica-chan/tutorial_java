@@ -244,7 +244,7 @@ export const quizzes = {
   },
   "read-regex": {
     id: "read-regex",
-    question: "disapprove を除き、`approve` という単語だけにマッチさせたい。適切なパターンは？",
+    question: "disapprove を除き、`approve` という単語だけにマッチさせたい。適切な正規表現は？",
     choices: ["`approve`", "`\\bapprove\\b`", "`.*approve.*`", "`approve$`"],
     answer: 1,
     explanation: "`\\b` は単語の境目です。`\\bapprove\\b` なら `approve` だけにマッチし、`disapprove` は除外できます。`approve` だけだと部分一致で `disapprove` にもヒットします。",
