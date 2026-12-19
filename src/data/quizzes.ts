@@ -23,7 +23,7 @@ export const quizzes = {
       "一覧の 1 ページあたりの表示件数（ページングの設定）",
     ],
     answer: 1,
-    explanation: "一覧の件数は、SQL が読んだ DB のレコードの数です。先に実行された SQL を見て、同じ条件でレコードを数えます。ページングの設定は 1 ページの件数を決めるだけなので、どのページにも出ないことの説明にはなりません。見た目の CSS とは切り分けが違います。",
+    explanation: "一覧に出る申請は、SQL が読んだ DB のレコードです。先に実行された SQL を見て、同じ条件でレコードを数えます。ページングの設定は 1 ページの件数を決めるだけなので、どのページにも出ないことの説明にはなりません。見た目の CSS とは切り分けが違います。",
   },
   "web-front-roles": {
     id: "web-front-roles",
@@ -131,7 +131,7 @@ export const quizzes = {
       "`application.yml` に `customerName` のキーがあるか",
     ],
     answer: 0,
-    explanation: "`@ModelAttribute` は、パラメータ名に対応する Setter（`customerName` なら `setCustomerName`）を通して値を入れます。名前は Controller の引数ではなく、受け取るクラスの側にあります。`OrderSearchForm` を開いて、`customerName` のフィールドと Setter があるかを確かめましょう。",
+    explanation: "`@ModelAttribute` は、パラメータ名に対応する Setter（`customerName` なら `setCustomerName`）を通して値を入れます。名前は Controller の引数ではなく、受け取るクラスの側にあります。`OrderSearchForm` を開いて、`setCustomerName` があるかを確かめましょう。",
   },
   "web-cookie": {
     id: "web-cookie",
@@ -224,7 +224,7 @@ export const quizzes = {
     choices: [
       "@Transactional の AOP プロキシが Service を包んでいる",
       "Filter、Interceptor、Spring Security など、Controller に届く前の処理",
-      "ブレークポイントの条件式の書き間違い",
+      "Network タブの表示が遅れている",
       "entity の toString が呼ばれて例外になっている",
     ],
     answer: 1,

@@ -580,6 +580,7 @@ SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
   </rollingPolicy>
   <!-- encoder（1 行の書式）は省略 -->
 </appender>
+<!-- CONSOLE の appender は省略 -->
 
 <root level="INFO">
   <appender-ref ref="CONSOLE" />

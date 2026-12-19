@@ -836,7 +836,7 @@ LISTEN  0       100                    *:8080                *:*      users:(("j
         },
         {
           type: "p",
-          text: "どちらも `PID`（プロセス ID）と `COMMAND`（コマンド名）が分かります。同じポートに、想定していない別プロセスが待ち受けていないかを確認しましょう。",
+          text: "どちらも `PID`（プロセス ID）と `COMMAND`（コマンド名）が分かります。root（または sudo）で実行しないと、ほかのユーザのプロセスの PID とコマンド名は分かりません。同じポートに、想定していない別プロセスが待ち受けていないかを確認しましょう。",
         },
         {
           type: "h3",
@@ -1044,7 +1044,7 @@ java    1842 appuser   8w   REG    8,1    48213 123457 app.log`,
           type: "callout",
           kind: "note",
           title: "接続元 IP は NAT されていることがある",
-          text: "先頭の IP は、あくまで HTTP サーバに直接つないできた相手のアドレスです。手前にロードバランサやリバースプロキシ、社内 NAT があると、ここに残るのはその機器の IP で、利用者本人の IP ではないことがあります。本来の送信元は `X-Forwarded-For` ヘッダに入っていることがあります。",
+          text: "先頭の IP は、あくまで HTTP サーバに直接つないできた相手のアドレスです。手前にロードバランサやリバースプロキシ、社内 NAT があると、ここに残るのはその機器の IP で、利用者本人の IP ではないことがあります。本来の送信元は `X-Forwarded-For` ヘッダに入っていることがあります。ただし、このヘッダは利用者の側でも付けられるので、信頼できる手前の機器が付けた値かを確かめてから使いましょう。",
         },
         { type: "quiz", id: "ts-http-log" },
       ],
@@ -1300,7 +1300,7 @@ nc: connect to intranet.example.co.jp (10.20.30.40) port 8080 (tcp) failed: Conn
           type: "code",
           title: "例（申請一覧）",
           lang: "shell",
-          code: `# ヘッダだけ見る（本文は捨てる）
+          code: `# HEAD メソッドで送り、ステータスコードとヘッダだけを見る
 # Windows PowerShell では curl.exe と打つ（curl だけだと Invoke-WebRequest の別名になる）
 curl -I http://intranet.example.co.jp:8080/shinsei/requests
 
@@ -1496,6 +1496,7 @@ shinsei-7d8f9c6b5d-abcde   0/1     CrashLoopBackOff   7          12m`,
         {
           type: "ul",
           items: [
+            "コンテナが一覧に無い … 止まったままのコンテナは `docker ps` に出ない。`docker ps -a` で確認する",
             "Docker の `STATUS` が `Up` 以外（`Restarting` など）… 起動直後に終了している可能性",
             "Kubernetes の `STATUS` が `CrashLoopBackOff` … 起動に失敗して再起動を繰り返している",
             "`RESTARTS`（Kubernetes）の回数が多い … 終了と再起動を繰り返している可能性",

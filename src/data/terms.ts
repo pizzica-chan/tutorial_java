@@ -177,7 +177,7 @@ export const terms: TermDef[] = [
   {
     term: "DataSource",
     aliases: ["DataSource"],
-    body: "DB への接続をまとめて管理する部品です。多くの場合、実体はコネクションプールで、そこから接続を借りて使います。`application.yml` の設定から作られることも、サーブレットコンテナ側の設定（JNDI）から受け取ることもあります。",
+    body: "アプリが DB への接続を受け取る窓口になる部品です。多くの場合、実体はコネクションプールで、そこから接続を借りて使います。`application.yml` の設定から作られることも、サーブレットコンテナ側の設定（JNDI）から受け取ることもあります。",
   },
   {
     term: "JNDI",

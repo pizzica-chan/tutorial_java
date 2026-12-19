@@ -3477,7 +3477,7 @@ public void approve(Long requestId, Long approverId) {
         },
         {
           type: "p",
-          text: "`update` のあとに `mailService.notifyApplicant(request)` を呼んでいます。Slack 通知も同じ位置に追加できますが、ここはトランザクションの中です。通知を送ったあとで処理がロールバックすると、「承認されました」の通知だけが残ります。確定してから送るなら、コミットのあとで動く `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` などを使います。",
+          text: "`update` のあとに `mailService.notifyApplicant(request)` を呼んでいます。Slack 通知も同じ位置に追加できますが、ここはトランザクションの中です。通知を送ったあとで処理がロールバックすると、「承認されました」の通知だけが残ります。確定してから送るなら、`approve` の中では `ApplicationEventPublisher` でイベントを発行するだけにし、`@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` を付けたリスナーで送る方法があります。",
         },
         {
           type: "h3",

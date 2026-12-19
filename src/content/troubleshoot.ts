@@ -82,7 +82,7 @@ export const troubleshootTrack: Track = {
           type: "callout",
           kind: "trap",
           title: "HAR にはパスワードが入ることがある",
-          text: "Chrome の既定の書き出しでは `Cookie`、`Set-Cookie`、`Authorization` のヘッダが除かれますが、フォームで送った値とレスポンスの本文は残ります。ログインの操作まで記録すると、パスワードも入ります。ログインを済ませてから記録を始めてもらいましょう。ほかのブラウザでは Cookie も入ることがあります。HAR は調査する人だけが読める場所でやり取りしましょう。",
+          text: "Chrome 130 以降の既定の書き出しでは `Cookie`、`Set-Cookie`、`Authorization` のヘッダが除かれますが、フォームで送った値とレスポンスの本文は残ります。ログインの操作まで記録すると、パスワードも入ります。ログインを済ませてから記録を始めてもらいましょう。古い Chrome やほかのブラウザでは Cookie も入ることがあります。HAR は調査する人だけが読める場所でやり取りしましょう。",
         },
         {
           type: "h2",
@@ -880,7 +880,7 @@ docker logs コンテナ名`,
         },
         {
           type: "p",
-          text: "手前の Apache と Tomcat を AJP という方式でつないでいる構成では、`ajp-` で始まる exec のスレッド（例：`ajp-nio-127.0.0.1-8009-exec-7`）がリクエストを処理します。",
+          text: "手前の Apache と Tomcat を AJP という方式でつないでいる構成では、`ajp-` で始まる exec のスレッド（例：`ajp-nio-127.0.0.1-8009-exec-7`）がリクエストを処理します。申請くんは AJP を使っていないので、リクエストを処理するスレッドは `http-nio-8080-exec-` で始まるものだけです。",
         },
         {
           type: "p",

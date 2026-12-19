@@ -440,7 +440,7 @@ public String search(@ModelAttribute OrderSearchForm form, Model model) {
           type: "callout",
           kind: "trap",
           title: "名前の不一致",
-          text: "フォームの `name` と、サーバ側で受け取る名前（`@RequestParam` の名前や、`@ModelAttribute` で受け取るクラスのフィールド名）が違うと、Java の引数やフィールドが null のままになることがあります。400 やバリデーションエラーになることもあります。画面、Network タブ、Java の引数を並べて確認しましょう。",
+          text: "フォームの `name` と、サーバ側で受け取る名前（`@RequestParam` の名前や、`@ModelAttribute` で受け取るクラスの Setter に対応する名前）が違うと、Java の引数やフィールドが null のままになることがあります。400 やバリデーションエラーになることもあります。画面、Network タブ、Java の引数を並べて確認しましょう。",
         },
         {
           type: "callout",
@@ -653,7 +653,7 @@ public class RequestController {
         },
         {
           type: "p",
-          text: "HTML のフォームが送れる HTTP メソッドは、GET と POST だけです。`@PutMapping` や `@DeleteMapping` の Java メソッドをフォームから呼ぶアプリでは、hidden の `_method`（`_method=delete` など）を付けて POST で送ります。サーバのフィルタ（Spring なら `HiddenHttpMethodFilter`）が、それを DELETE などとして扱います。Thymeleaf の `th:method=\"delete\"` はこの hidden を自動で足します。Network タブでは POST と表示されるので、Form Data の `_method` の値で Java メソッドを探しましょう。",
+          text: "HTML のフォームが送れる HTTP メソッドは、GET と POST だけです。`@PutMapping` や `@DeleteMapping` の Java メソッドをフォームから呼ぶアプリでは、hidden の `_method`（`_method=delete` など）を付けて POST で送ります。サーバのフィルタ（Spring なら `HiddenHttpMethodFilter`）が、それを DELETE などとして扱います。Spring Boot 2.2 以降では、このフィルタは既定で無効です。`spring.mvc.hiddenmethod.filter.enabled=true` を設定しているかを確認しましょう。Thymeleaf の `th:method=\"delete\"` はこの hidden を自動で足します。Network タブでは POST と表示されるので、Form Data の `_method` の値で Java メソッドを探しましょう。",
         },
         { type: "quiz", id: "web-form-post" },
       ],

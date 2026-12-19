@@ -216,7 +216,7 @@ export const stackCases: StackCase[] = [
       {
         kind: "exception",
         text: "Caused by: java.sql.SQLSyntaxErrorException: Unknown column 'priority' in 'field list'",
-        note: "いちばん下の Caused by が最初に起きた例外です。Mapper の SQL に `priority` を足したのに、この環境の DB にはまだカラムが無い（ALTER を実行していない）ことを示しています。",
+        note: "いちばん下の Caused by が最初に起きた例外です。Mapper の SQL に `priority` を足したのに、接続している DB に、そのカラムがまだ無いことを示しています。この環境で ALTER を実行していないか、接続先の DB が違うことが考えられます。",
       },
     ],
   },
