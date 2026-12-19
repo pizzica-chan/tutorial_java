@@ -1,6 +1,6 @@
 export type CheatRow = {
   cmd: string;
-  /** 何で使うコマンドか（Linux / Windows / Git / MySQL / JDK / Docker / Kubernetes など） */
+  /** 何で使うコマンドか（Linux / Windows / Git / SVN / MySQL / JDK / Docker / Kubernetes など） */
   env: string;
   desc: string;
 };
@@ -180,8 +180,53 @@ export const cheatSheet: CheatSection[] = [
     ],
   },
   {
+    id: "svn",
+    title: "3. SVN 調査コマンド",
+    shortTitle: "SVN",
+    groups: [
+      {
+        title: "いつ、誰が、何を変えたか",
+        note: "Git の節と同じ調べ方を、SVN（Subversion）で行うときのコマンドです。SVN では Git のコミットにあたる単位をリビジョンと呼び、番号で指定します。",
+        rows: [
+          { cmd: "`svn info`", env: "SVN", desc: "作業コピーのリポジトリ URL と、いまのリビジョン番号を見る。デプロイしたものがどのリビジョンかを確かめるときに使う" },
+          {
+            cmd: "`svn log -r \"{2026-08-30 09:00}:1\" -l 3`",
+            env: "SVN",
+            desc: "症状が報告された時刻より前の変更だけを、新しい順に 3 件見る。`{...}` は、その日時の時点のリビジョンを指す書き方",
+          },
+          { cmd: "`svn log -v -r 1187`", env: "SVN", desc: "そのリビジョンのメッセージに加えて、変更されたファイルの一覧も見る" },
+          { cmd: "`svn log --diff RequestService.java`", env: "SVN", desc: "特定ファイルに絞って、リビジョンの履歴と差分を一緒に見る（SVN 1.7 以降）" },
+          {
+            cmd: "`svn log --diff RequestService.java | grep -E \"^r[0-9]+ \\||getApproverId\"`",
+            env: "SVN / Linux",
+            desc: "その文字列を追加・削除したリビジョンを探す。Git の `-S` にあたる機能は無いので、差分付きのログを grep で絞る。ヒットした行のすぐ上にある `r` で始まる行が、そのリビジョン",
+          },
+          { cmd: "`svn blame -v RequestService.java`", env: "SVN", desc: "行ごとに、最後に変更したリビジョン・変更者・日時を見る。`-v` が無いとリビジョンと変更者だけ" },
+          { cmd: "`svn diff -c 1187`", env: "SVN", desc: "特定のリビジョンの変更内容だけを見る" },
+          { cmd: "`svn diff -r 1180:HEAD application.yml`", env: "SVN", desc: "リビジョン 1180 から最新までの、その設定ファイルの差分だけを見る" },
+          {
+            cmd: "`svn log -r \"{2026-08-29}:{2026-08-30}\" --search yamada`",
+            env: "SVN",
+            desc: "期間と文字列で絞り込む。`--search` は変更者だけでなく、メッセージやファイルのパスにも一致する（SVN 1.8 以降）",
+          },
+        ],
+      },
+      {
+        title: "壊れたリビジョンを絞り込む",
+        note: "SVN には、Git の bisect のような自動の二分探索はありません。正常だったリビジョンと壊れているリビジョンの間を、自分で半分ずつ確かめます。",
+        rows: [
+          {
+            cmd: "`svn update -r 1190`",
+            env: "SVN",
+            desc: "作業コピーを指定したリビジョンの状態にして、動作を確認する。範囲の真ん中のリビジョンを選んで繰り返し、終わったら `svn update` で最新に戻す",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "sql",
-    title: "3. SQL 調査（EXPLAIN・ログ・ロック）",
+    title: "4. SQL 調査（EXPLAIN・ログ・ロック）",
     shortTitle: "SQL",
     groups: [
       {
@@ -215,7 +260,7 @@ export const cheatSheet: CheatSection[] = [
   },
   {
     id: "http",
-    title: "4. HTTP・ネットワーク確認",
+    title: "5. HTTP・ネットワーク確認",
     shortTitle: "HTTP・ネットワーク",
     groups: [
       {
@@ -271,7 +316,7 @@ export const cheatSheet: CheatSection[] = [
   },
   {
     id: "jvm",
-    title: "5. JVM（スレッド・GC・メモリ）",
+    title: "6. JVM（スレッド・GC・メモリ）",
     shortTitle: "JVM",
     groups: [
       {
