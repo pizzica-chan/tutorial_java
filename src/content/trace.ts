@@ -176,7 +176,7 @@ public class Request {
         },
         {
           type: "p",
-          text: "ログに出た SQL は、Repository のメソッドを呼んだときに実行されます。Repository のメソッドの書き方は主に次の 3 通りです。書き方によって、ソースに SQL が書かれているかどうかが変わります。",
+          text: "ログに出た SQL の多くは、Repository のメソッドを呼んだときに実行されます。関連先の Entity を読む SQL のように、別の時点で実行されるものもあります（後の表の `@ManyToOne` / `@OneToMany`）。Repository のメソッドの書き方は主に次の 3 通りです。書き方によって、ソースに SQL が書かれているかどうかが変わります。",
         },
         {
           type: "code",

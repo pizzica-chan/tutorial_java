@@ -250,7 +250,7 @@ Content-Type: application/json
       blocks: [
         {
           type: "p",
-          text: "リクエストには、操作の対象や条件を伝える値が付きます。これをパラメータと呼びます。載る場所は、パス・クエリ・本文（フォームや JSON）のいずれかです。",
+          text: "リクエストには、操作の対象や条件を伝える値が付きます。これをパラメータと呼びます。載る場所は、主にパス・クエリ・本文（フォームや JSON）です。",
         },
         {
           type: "p",
@@ -336,7 +336,7 @@ Content-Type: application/json
         },
         {
           type: "p",
-          text: "ここでは、山田が承認できる別の申請（ID 15）を例にします。承認は `POST /shinsei/requests/15/approve` です。15 はパスに入っているので、フォーム本文には載りません。",
+          text: "ここでは、山田（申請くんのログインユーザの 1 人）が承認者になっている別の申請（ID 15）を例にします。承認は `POST /shinsei/requests/15/approve` です。15 はパスに入っているので、フォーム本文には載りません。",
         },
         {
           type: "figure",
@@ -653,11 +653,7 @@ public class RequestController {
         },
         {
           type: "p",
-          text: "HTML のフォームが送れる HTTP メソッドは、GET と POST だけです。`@PutMapping` や `@DeleteMapping` の Java メソッドをフォームから呼ぶアプリでは、hidden の `_method`（`_method=delete` など）を付けて POST で送ります。サーバのフィルタ（Spring なら `HiddenHttpMethodFilter`）が、それを DELETE などとして扱います。Spring Boot 2.2 以降では、このフィルタは既定で無効です。`spring.mvc.hiddenmethod.filter.enabled=true` を設定したときだけ動きます。Thymeleaf の `th:method=\"delete\"` はこの hidden を自動で足します。Network タブでは POST と表示されるので、Form Data の `_method` の値で Java メソッドを探しましょう。",
-        },
-        {
-          type: "p",
-          text: "Spring Boot では、このフィルタは既定で無効です。`spring.mvc.hiddenmethod.filter.enabled=true` を設定しているかを確認しましょう。",
+          text: "HTML のフォームが送れる HTTP メソッドは、GET と POST だけです。`@PutMapping` や `@DeleteMapping` の Java メソッドをフォームから呼ぶアプリでは、hidden の `_method`（`_method=delete` など）を付けて POST で送ります。サーバのフィルタ（Spring なら `HiddenHttpMethodFilter`）が、それを DELETE などとして扱います。Spring Boot 2.2 以降では、このフィルタは既定で無効です。`spring.mvc.hiddenmethod.filter.enabled=true` を設定しているかを確認しましょう。Thymeleaf の `th:method=\"delete\"` はこの hidden を自動で足します。Network タブでは POST と表示されるので、Form Data の `_method` の値で Java メソッドを探しましょう。",
         },
         { type: "quiz", id: "web-form-post" },
       ],
@@ -669,7 +665,7 @@ public class RequestController {
       blocks: [
         {
           type: "p",
-          text: "ヘッダはリクエスト側とレスポンス側の両方にあります。Network タブでは、行を選んで Headers 欄の Response Headers と Request Headers を見ましょう。実務では、まず返ってきたレスポンスのヘッダを見ることが多いです。",
+          text: "ヘッダは本文とは別に付く「名前: 値」の形の情報です（例：`Content-Type: text/html`）。リクエスト側とレスポンス側の両方にあります。Network タブでは、行を選んで Headers 欄の Response Headers と Request Headers を見ましょう。実務では、まず返ってきたレスポンスのヘッダを見ることが多いです。",
         },
         {
           type: "h2",
@@ -797,7 +793,7 @@ Cookie: JSESSIONID=AB12CD34`,
         },
         {
           type: "p",
-          text: "ここまでの流れは、セッション作成 → Cookie 付与 → ID からの復元です。タイムアウトや Cookie の削除でセッションが切れると、この復元ができなくなり、ログイン情報なら未ログイン扱いになります。ログアウトも、タイムアウトを待たずにセッションを明示的に破棄する操作です。",
+          text: "ここまでの流れは、セッション作成 → Cookie 付与 → ID からの復元です。タイムアウトでサーバがセッションを破棄したり、ブラウザが Cookie を消してセッション ID を送らなくなったりすると、この復元ができなくなり、未ログイン扱いになります。ログアウトも、タイムアウトを待たずにセッションを明示的に破棄する操作です。",
         },
         {
           type: "h2",
@@ -896,7 +892,7 @@ public String showCart(HttpSession session, Model model) {
         },
         {
           type: "p",
-          text: "件数や中身は DB にあります。どのレコードが対象かは、実行された SQL の WHERE で決まります。コードが正しくても、画面に何も出なかったり、古い値が出たりすることがあります。その条件のレコードが無い、マスタが違う、別の DB に接続しているといった場合です。",
+          text: "件数や中身は DB にあります。どのレコードが対象かは、実行された SQL の WHERE で決まります。コードが正しくても、画面に何も出なかったり、古い値が出たりすることがあります。WHERE の条件に合うレコードが無い、部署や利用者などの基本データ（マスタ）の中身が違う、別の DB に接続しているといった場合です。",
         },
         { type: "quiz", id: "web-front-back" },
       ],
@@ -1004,7 +1000,7 @@ public String showCart(HttpSession session, Model model) {
         },
         {
           type: "p",
-          text: "この `<script>` に `defer` はありません。ブラウザがこの行を読む時点では、上の表と承認フォームがすでに読み込まれています。`list.js` は、その要素を探せます。",
+          text: "この `<script>` に `defer` はありません。ブラウザがこの行を読む時点では、上の表と、表の各行にある承認フォームがすでに読み込まれています。`list.js` は、その承認フォームを探せます。",
         },
         {
           type: "table",
@@ -1485,7 +1481,7 @@ function RequestList() {
         },
         {
           type: "p",
-          text: "セッションでは、ログイン情報をサーバ側に保管します。JWT では、ログイン情報がトークンの中にあるので、次のような構成で使いやすくなります。",
+          text: "セッションでは、ログイン情報をサーバ側に保管します。JWT では、ログインユーザの ID などをトークンの中に入れて渡します（パスワードは入れません）。そのため、次のような構成で使いやすくなります。",
         },
         {
           type: "ul",
@@ -1558,7 +1554,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3Iiwicm9sZ
         },
         {
           type: "p",
-          text: "`Authorization` ヘッダの値は方式の名前 `Bearer` と、そのあとに続くトークンでできています。Bearer は「持参人」という意味です。サーバはトークンに書かれた利用者からのリクエストとして処理します。送ってきたのが誰かは確かめないので、たとえば山田さんのトークンをほかの人が付けて送っても、山田さんのリクエストとして扱われます。",
+          text: "`Authorization` ヘッダの値は方式の名前 `Bearer` と、そのあとに続くトークンでできています。Bearer は「持参人」という意味です。サーバは署名で改ざんが無いかを確かめ、トークンに書かれた利用者からのリクエストとして処理します。トークンを送ってきた人が、その利用者本人かどうかは確かめません。そのため、たとえば山田さんのトークンをほかの人が付けて送っても、山田さんのリクエストとして扱われます。",
         },
         {
           type: "p",

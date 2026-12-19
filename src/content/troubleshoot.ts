@@ -146,7 +146,7 @@ export const troubleshootTrack: Track = {
             [
               "遅い",
               "Network タブの待ち時間。アプリに届いているなら、ログの時刻の空き",
-              "遅さの原因は、Network の待ちならアプリの前、ログの時刻差ならアプリの中にある",
+              "Network の待ち時間にはアプリの処理時間も含まれる。Network の待ちが長いのにログの時刻差が短ければアプリの前、ログの時刻差も長ければアプリの中を疑う",
             ],
             [
               "操作したのにアプリログが無い、待ち続ける",
@@ -408,7 +408,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.Long.equals(Object)" be
         },
         {
           type: "p",
-          text: "DEBUG は量が多いので、普段は出していないことが多いです。必要なときだけログレベルを上げましょう。",
+          text: "DEBUG は量が多いので、普段は出していないことが多いです。必要なときだけ、ログレベルを DEBUG に変更しましょう。",
         },
         {
           type: "p",
@@ -535,7 +535,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.Long.equals(Object)" be
         },
         {
           type: "p",
-          text: "ここからは MyBatis の DEBUG に限った話です。Mapper の DEBUG を出すと、実行された SQL が見えます。必要なときだけレベルを上げ、終わったら戻しましょう。",
+          text: "ここからは MyBatis の DEBUG に限った話です。Mapper の DEBUG を出すと、実行された SQL が見えます。必要なときだけ DEBUG に変更し、終わったら戻しましょう。",
         },
         {
           type: "code",
@@ -584,7 +584,7 @@ ORDER BY r.created_at DESC
         },
         {
           type: "p",
-          text: "申請くんなら、自分たちが書いたコードのパッケージは jp.co.example.shinsei です。org.springframework や java. はフレームワークや Java 本体なので、見る対象ではありません。",
+          text: "申請くんなら、自分たちが書いたコードのパッケージは jp.co.example.shinsei です。org.springframework や java. はフレームワークや Java 本体の行です。スタックトレースではまず自分たちのパッケージの行を探しましょう。",
         },
         {
           type: "h2",
@@ -636,7 +636,7 @@ public void approve(Long requestId, Long approverId) {
         },
         {
           type: "p",
-          text: "例外は、別の例外に包まれて投げ直されることがあります。フレームワークやライブラリがよく行います。このとき、スタックトレースには包んだ側の例外が先に出て、その下に `Caused by:` として包まれた元の例外が続きます。何段も続くこともあります。いちばん下が最初に起きた例外で、これが直接の原因です。",
+          text: "例外は、別の例外に包まれて投げ直されることがあります。フレームワークやライブラリがよく行います。このとき、スタックトレースには包んだ側の例外が先に出て、その下に `Caused by:` として包まれた元の例外が続きます。何段も続くこともあります。いちばん下が最初に起きた例外です。原因を探すときは、まずここから読みましょう。",
         },
         {
           type: "code",
@@ -880,7 +880,7 @@ docker logs コンテナ名`,
         },
         {
           type: "p",
-          text: "手前の Apache と Tomcat を AJP という方式でつないでいる構成では、`ajp-` で始まる exec のスレッドがリクエストを処理します。待ち受けるアドレスを決めているコネクタでは、スレッド名にそのアドレスが入ります。Tomcat 9.0.31 と 8.5.51 からは、AJP はアドレスを設定しなければループバックアドレス（多くは 127.0.0.1）で待ち受けます。そのため、`ajp-nio-127.0.0.1-8009-exec-7` のような名前になります。申請くんは AJP を使っていないので、リクエストを処理するスレッドは `http-nio-8080-exec-` で始まるものだけです。",
+          text: "手前の Apache と Tomcat を AJP という方式でつないでいる構成では、`ajp-` で始まる exec のスレッド（例：`ajp-nio-127.0.0.1-8009-exec-7`）がリクエストを処理します。申請くんは AJP を使っていないので、リクエストを処理するスレッドは `http-nio-8080-exec-` で始まるものだけです。",
         },
         {
           type: "p",
@@ -1847,7 +1847,7 @@ t_request  ALL   NULL           NULL  850234  Using where; Using filesort`,
         },
         {
           type: "p",
-          text: "`title LIKE '%申請%'` のように先頭が `%` の条件は、`title` にインデックスを足しても使えません。先頭の文字が決まっていないと、インデックスで絞り込む手がかりにならないためです。",
+          text: "`title LIKE '%申請%'` のように先頭が `%` の条件では、`title` にインデックスを足しても、インデックスで読む範囲を絞り込めません。先頭の文字が決まっていないと、インデックスで絞り込む手がかりにならないためです。",
         },
         {
           type: "p",

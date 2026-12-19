@@ -105,7 +105,7 @@ export const readingTrack: Track = {
         },
         {
           type: "p",
-          text: "先頭の `/shinsei` はコンテキストパスです。コンテキストパスは省いて、`requests` で検索しましょう。",
+          text: "先頭の `/shinsei` はコンテキストパスです。コンテキストパスは省いて、`requests` で検索しましょう。ほかのアプリでは `server.servlet.context-path` の設定か WAR のファイル名で、どこまでがコンテキストパスかを確かめましょう。",
         },
         {
           type: "code",
@@ -286,7 +286,7 @@ public class RequestApiController {
             { title: "処理の入口", text: "URL と HTTP メソッド。Controller またはバッチから読み始める。" },
             { title: "分岐", text: "権限、ステータス、null。該当する if を特定。止められるならデバッガで値を見る。" },
             { title: "永続化・外部呼び出し", text: "DB への SQL 実行やファイルの書き込みなど永続化のほか、外部 API の呼び出しもここに含みます。" },
-            { title: "出口", text: "画面メッセージ、リダイレクト、非同期の後処理。" },
+            { title: "出口", text: "画面メッセージ、リダイレクト。メール送信のように、応答とは別にあとで動く処理（非同期の後処理）もここに入る。" },
           ],
         },
         {
@@ -482,9 +482,9 @@ mailService.notifyApplicant(request);`,
               "「`requestService.approve`」はヒットする。「`disapprove`」も `approve` を含むのでヒットする",
             ],
             [
-              "`approve` という単語だけ",
+              "`approve` という単語だけ。`\\b` は単語の区切り（英数字とそれ以外の境目）",
               "`\\bapprove\\b`",
-              "「`requestService.approve`」はヒットする。「`disapprove`」は単語としてはヒットしない",
+              "「`requestService.approve`」はヒットする。「`disapprove`」は、`approve` の直前が単語の区切りではないのでヒットしない",
             ],
             [
               "`@RequestMapping` と `requests` が同じ行",
@@ -1498,7 +1498,7 @@ if (!"PENDING".equals(request.getStatus())) {
         },
         {
           type: "p",
-          text: "`<script>` で読み込んだ JavaScript は、同じページの中で名前を共有します。`function` で定義した名前は、別のファイルからも呼べます。",
+          text: "申請くんのように `<script>` で読み込んだ JavaScript は、同じページの中で名前を共有します。`function` で定義した名前は、別のファイルからも呼べます。`<script type=\"module\">` で読み込むモジュールは名前を共有しないので、`import` の行で呼び出し元を確かめましょう。",
         },
         {
           type: "p",
