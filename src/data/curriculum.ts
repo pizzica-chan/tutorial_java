@@ -86,7 +86,7 @@ export function pageDescription(pathname: string): string {
   const fallback =
     "既存の Java Web アプリのソースを読み、不具合の原因を切り分ける方法を学ぶ教材です。";
   if (pathname === "/") return fallback;
-  if (pathname === "/cheatsheet") return "本文で使った Linux・Git・SQL・HTTP の調査コマンドの早見表です。";
+  if (pathname === "/cheatsheet") return "本文で使った Linux・Git・SVN・SQL・HTTP の調査コマンドの早見表です。";
   if (pathname === "/devtools") return "ブラウザの開発者ツールで調査に使える機能を、症状からの逆引きとタブごとの一覧でまとめました。";
   if (pathname === "/eclipse") return "既存の Java Web アプリを読むときや、調査・修正するときに使う Eclipse の便利機能とショートカットの早見表です。";
   if (pathname === "/glossary" || pathname.startsWith("/glossary")) {

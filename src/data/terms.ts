@@ -126,7 +126,7 @@ export const terms: TermDef[] = [
   {
     term: "Bearer トークン",
     aliases: ["Bearer トークン", "Bearer"],
-    body: "`Authorization: Bearer <トークン>` の形でリクエストに付けて送るトークンです。サーバは、送ってきたのが誰かは確かめません。有効なトークンが付いていれば、それだけで、トークンに書かれた利用者のリクエストとして処理します。形式は JWT が多いですが、ほかの形式もあります。",
+    body: "`Authorization: Bearer <トークン>` の形でリクエストに付けて送るトークンです。サーバはトークンが有効か（JWT なら署名や期限）を確かめますが、送ってきた人がトークンの持ち主本人かどうかは確かめません。有効なトークンが付いていれば、それだけで、トークンに書かれた利用者のリクエストとして処理します。形式は JWT が多いですが、ほかの形式もあります。",
   },
   {
     term: "クレーム",
@@ -177,7 +177,7 @@ export const terms: TermDef[] = [
   {
     term: "DataSource",
     aliases: ["DataSource"],
-    body: "DB への接続をまとめて管理する部品です。実体はコネクションプールで、そこから接続を借りて使います。`application.yml` の設定から作られることも、サーブレットコンテナ側の設定（JNDI）から受け取ることもあります。",
+    body: "DB への接続をまとめて管理する部品です。多くの場合、実体はコネクションプールで、そこから接続を借りて使います。`application.yml` の設定から作られることも、サーブレットコンテナ側の設定（JNDI）から受け取ることもあります。",
   },
   {
     term: "JNDI",
@@ -283,7 +283,7 @@ export const terms: TermDef[] = [
   {
     term: "JPA",
     aliases: ["JPA", "JPQL"],
-    body: "Java Persistence API。オブジェクトとテーブルを対応づけて DB アクセスします。実行される SQL はライブラリが組み立てることが多く、ソースに書いてないことがあります。",
+    body: "Java Persistence API。オブジェクトとテーブルを対応づけて DB アクセスします。実行される SQL はライブラリが組み立てることが多く、ソースに書いてないことがあります。JPQL はテーブルではなく Entity を対象に書く、JPA の問い合わせの言語です。",
   },
   {
     term: "JDBC",
@@ -385,7 +385,7 @@ export const terms: TermDef[] = [
   {
     term: "Filter",
     aliases: ["フィルタ", "フィルター", "Filter"],
-    body: "Controller の手前で全リクエストを通す処理。ログイン確認や CSRF 検査がここにあります。Spring Security も、実体は Filter の連鎖です。Controller のソースからは呼ばれません。",
+    body: "サーブレットコンテナが Servlet（Spring MVC では DispatcherServlet）より手前で呼ぶ処理。URL のパターンで対象のリクエストを絞れます。ログイン確認や CSRF 検査がここにあります。Spring Security も、実体は Filter の連鎖です。Controller のソースからは呼ばれません。",
   },
   {
     term: "Interceptor",
@@ -545,12 +545,12 @@ export const terms: TermDef[] = [
   {
     term: "トランザクション",
     aliases: ["トランザクション"],
-    body: "DB 更新をまとめて確定（または取り消す）単位。途中で失敗したら元に戻します。",
+    body: "DB 更新をまとめて確定（または取り消す）単位。途中で失敗したときは、ロールバックして、まとめて取り消せます。",
   },
   {
     term: "コミット",
     aliases: ["コミット"],
-    body: "「コミット」は DB と Git のどちらの文脈でも使われます。DB では、トランザクションを確定する操作です（これが無いと更新が DB に残りません）。Git では、変更を 1 つの単位として記録する操作です（`git commit` やコミットハッシュなど）。",
+    body: "「コミット」は DB と Git のどちらの文脈でも使われます。DB では、トランザクションを確定する操作です。自動コミットの設定では SQL を 1 文実行するたびに自動でコミットされます。Git では、変更を 1 つの単位として記録する操作です（`git commit` やコミットハッシュなど）。",
   },
   {
     term: "ロールバック",
@@ -566,12 +566,12 @@ export const terms: TermDef[] = [
   {
     term: "バインド",
     aliases: ["バインド値", "バインド"],
-    body: "画面の入力や SQL の ? に、実際の値をはめ込むことです。",
+    body: "画面の入力値を Java のオブジェクトに入れること、または SQL の `?` に値を対応づけて渡すことです。SQL では、渡した値は SQL の構文ではなく値として扱われます。",
   },
   {
     term: "プレースホルダ",
     aliases: ["プレースホルダ"],
-    body: "SQL の値の穴です。ログでは `?` 、MyBatis の XML では `#{userId}` のように書きます。実行時に実際の値が入ります。",
+    body: "SQL の値の穴です。ログでは `?` 、MyBatis の XML では `#{userId}` のように書きます。実行時に値が渡され、その値は SQL の構文ではなく値として扱われます。",
   },
   {
     term: "PreparedStatement",
@@ -1039,7 +1039,7 @@ export const terms: TermDef[] = [
   {
     term: "ブレークポイント",
     aliases: ["ブレークポイント"],
-    body: "デバッガで実行を止める印。そこに処理が来なければ、手前で弾かれています。",
+    body: "デバッガで実行を止める印。止まらないときは、処理がその行まで来ていないことが多いです。別の分岐に進んだ、別のインスタンスが処理した、実行中のコードとソースが違う、といった場合もあります。",
   },
   {
     term: "静的ファイル",
@@ -1382,13 +1382,13 @@ export const terms: TermDef[] = [
   {
     term: "REPEATABLE READ",
     aliases: ["REPEATABLE READ"],
-    body: "分離レベルの 1 つです。同じトランザクションの中で同じ SELECT を繰り返すと、他のトランザクションが確定した変更を挟んでも、同じ結果が読めます。MySQL（InnoDB）の既定の分離レベルです。",
+    body: "分離レベルの 1 つです。同じトランザクションの中で同じ SELECT を繰り返すと、他のトランザクションが確定した変更を挟んでも、同じ結果が読めます。ただし MySQL（InnoDB）では、`SELECT ... FOR UPDATE` のようなロックを取る読み取りや UPDATE は、最新の確定した値を読みます。MySQL（InnoDB）の既定の分離レベルです。",
   },
   {
     term: "楽観ロック",
     kana: "らっかんロック",
     aliases: ["楽観ロック", "楽観的ロック"],
-    body: "DB 側で実際にレコードを専有せず、更新時に条件（状態やバージョン番号）をチェックして、他の処理が先に進んでいないかを確認する方法です。実際にはロックを取っていません。",
+    body: "読んでから更新するまでのあいだ、レコードをロックしない方法です。UPDATE の WHERE に、読んだときの状態やバージョン番号を条件として入れ、更新件数が 0 なら、他の処理が先に更新したと判断します。",
   },
   {
     term: "悲観ロック",
@@ -1441,7 +1441,7 @@ export const terms: TermDef[] = [
   {
     term: "CORS",
     aliases: ["Cross-Origin Resource Sharing", "プリフライト", "CORS"],
-    body: "Cross-Origin Resource Sharing。別のオリジンへ送ったリクエストの応答を、JavaScript が読んでよいかをブラウザが確かめる仕組みです。許可は、サーバが `Access-Control-Allow-Origin` などの応答ヘッダで示します。許可が無ければ、ブラウザは応答を JavaScript に渡しません。",
+    body: "Cross-Origin Resource Sharing。別のオリジンへ送ったリクエストの応答を、JavaScript が読んでよいかをブラウザが確かめる仕組みです。許可は、サーバが `Access-Control-Allow-Origin` などの応答ヘッダで示します。許可が無ければ、ブラウザは応答を JavaScript に渡しません。PUT や独自のヘッダを付けたリクエストなどでは、ブラウザは本来のリクエストの前に、OPTIONS メソッドで許可を問い合わせます（プリフライト）。",
   },
   {
     term: "リクエスト",
@@ -1682,7 +1682,7 @@ export const terms: TermDef[] = [
   {
     term: "name 属性",
     aliases: ["name 属性", "name属性"],
-    body: "フォーム項目の名前。サーバの `@RequestParam` と対応づきます。名前が違うと null やバインドエラーになりやすいです。`required = false` なら必須ではありません。`@RequestParam` は Spring のアノテーションです。",
+    body: "フォーム項目の名前。サーバの `@RequestParam` と対応づきます。名前が違うと、値はサーバ側の引数に渡りません。`@RequestParam` は既定で必須なので、400 になります。`required = false` なら、引数は null になります。`@RequestParam` は Spring のアノテーションです。",
   },
   {
     term: "@PathVariable",
@@ -1785,7 +1785,7 @@ export const terms: TermDef[] = [
   {
     term: "Caused by",
     aliases: ["Caused by"],
-    body: "例外が別の例外を包んでいる印。いちばん下の原因を優先して読みます。",
+    body: "例外が別の例外を包んでいる印。いちばん下が最初に起きた例外で、原因を探すときはまずここから読みます。",
   },
   {
     term: "Unknown Source",
@@ -2083,7 +2083,7 @@ export const terms: TermDef[] = [
   {
     term: "ボリューム",
     aliases: ["ボリューム"],
-    body: "コンテナの外にデータを置く仕組みです。コンテナを削除して作り直しても、ボリュームに置いたデータは残ります。DB のデータやログの保存によく使います。",
+    body: "コンテナの外にデータを置く仕組みです。置き場所は Docker が管理します（ホスト OS の決まったパスを使う bind mount とは別です）。コンテナを削除して作り直しても、ボリュームに置いたデータは残ります。DB のデータやログの保存によく使います。",
   },
   {
     term: "Kubernetes",
@@ -2153,7 +2153,7 @@ export const terms: TermDef[] = [
   {
     term: "Secret",
     aliases: ["Secret"],
-    body: "Kubernetes で、パスワードなどの機密情報をコンテナの外に置く仕組みです。ConfigMap と似ていますが、機密情報向けです。",
+    body: "Kubernetes で、パスワードなどの機密情報をコンテナの外に置く仕組みです。ConfigMap と似ていますが、機密情報向けです。値は Base64 で表すだけで、既定では暗号化されません。読める人を権限で絞って使います。",
   },
   {
     term: "CrashLoopBackOff",

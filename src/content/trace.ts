@@ -176,7 +176,7 @@ public class Request {
         },
         {
           type: "p",
-          text: "ログに出た SQL の多くは、Repository のメソッドを呼んだときに実行されます。関連先の Entity を読む SQL のように、別の時点で実行されるものもあります（後の表の `@ManyToOne` / `@OneToMany`）。Repository のメソッドの書き方は主に次の 3 通りです。書き方によって、ソースに SQL が書かれているかどうかが変わります。",
+          text: "ログに出た SQL の多くは、Repository のメソッドを呼んだときに実行されます。Repository のメソッドの書き方は主に次の 3 通りです。書き方によって、ソースに SQL が書かれているかどうかが変わります。",
         },
         {
           type: "code",
@@ -277,13 +277,13 @@ public class RequestJdbcRepository {
         },
         {
           type: "p",
-          text: "MyBatis は別の XML、JPA はメソッド名や JPQL からの推測が必要でしたが、JdbcTemplate は Java のソースに SQL の文字列がそのままあるので、見つけたあとの 1 手が要りません。",
+          text: "MyBatis は別の XML、JPA はメソッド名や JPQL からの推測が必要でしたが、JdbcTemplate は Java のソースに SQL の文字列がそのまま書かれていることが多いです。",
         },
         {
           type: "callout",
           kind: "trap",
           title: "バインドした値は、別のログに出る",
-          text: "SQL 文の `?` に入った実際の値は、`org.springframework.jdbc.core.StatementCreatorUtils` という別のクラスが TRACE レベルで出します（`Setting SQL statement parameter value: ... parameter value [7] ...` のような 1 行）。DEBUG のままだと値は分からないので、疑わしい値を確認したいときは、このロガーだけ TRACE まで上げましょう。",
+          text: "SQL 文の `?` に入った実際の値は、`org.springframework.jdbc.core.StatementCreatorUtils` という別のクラスが TRACE レベルで出します（`Setting SQL statement parameter value: ... parameter value [7] ...` のような 1 行）。DEBUG のままだと値は分からないので、疑わしい値を確認したいときは、このロガーだけ TRACE に変更しましょう。値には個人情報も出るので、確認が終わったら戻しましょう。",
         },
         {
           type: "h2",
@@ -395,7 +395,7 @@ public class RequestJdbcRepository {
           type: "callout",
           kind: "warn",
           title: "検証用 DB で SQL を流すとき",
-          text: "同じ SQL を検証用環境の DB で実行できるなら、コードを読むより早いことがあります。\nSELECT はそのまま試せます。\nUPDATE や DELETE は、共有している検証用環境のデータが本当に書き換わります。実行してよいか、先に確認しましょう。\n試すときは、トランザクションを始めて結果を確認し、ROLLBACK しましょう。COMMIT はしません。",
+          text: "同じ SQL を検証用環境の DB で実行できるなら、コードを読むより早いことがあります。\nSELECT はデータを書き換えませんが、重い SELECT は DB に負荷をかけます。\nUPDATE や DELETE は、共有している検証用環境のデータが本当に書き換わります。実行してよいか、先に確認しましょう。\n試すときは、トランザクションを始めて結果を確認し、ROLLBACK しましょう。COMMIT はしません。",
         },
       ],
     },

@@ -15,7 +15,7 @@ export const quizzes = {
   },
   "web-front-back": {
     id: "web-front-back",
-    question: "申請一覧の件数がおかしい。先に見るのはどれ？",
+    question: "申請一覧に出るはずの申請が、どのページにも出ていない。先に見るのはどれ？",
     choices: [
       "一覧テンプレートの色や余白",
       "実行された SQL と、その条件の DB のレコード",
@@ -23,7 +23,7 @@ export const quizzes = {
       "一覧の 1 ページあたりの表示件数（ページングの設定）",
     ],
     answer: 1,
-    explanation: "一覧の件数は、SQL が読んだ DB のレコードの数です。先に実行された SQL を見て、同じ条件でレコードを数えます。ページングの表示件数は、SQL で読んだあとの見せ方の設定なので、まずは SQL 側を確認します。見た目の CSS とは切り分けが違います。",
+    explanation: "一覧の件数は、SQL が読んだ DB のレコードの数です。先に実行された SQL を見て、同じ条件でレコードを数えます。ページングの設定は 1 ページの件数を決めるだけなので、どのページにも出ないことの説明にはなりません。見た目の CSS とは切り分けが違います。",
   },
   "web-front-roles": {
     id: "web-front-roles",
@@ -125,13 +125,13 @@ export const quizzes = {
     id: "web-params-bind",
     question: "注文の検索画面（申請くんではない例）で、Network タブでは `customerName=山田` が送られているのに、検索条件に入らない。Controller は `search(@ModelAttribute OrderSearchForm form, Model model)` で、`customerName` で検索しても Controller にはヒットしない。次に確かめるのは？",
     choices: [
-      "`OrderSearchForm` に、`customerName` という名前のフィールド（Setter）があるか",
+      "`OrderSearchForm` に、`customerName` に対応する Setter（`setCustomerName`）があるか",
       "`@GetMapping` のパスに `customerName` が含まれているか",
       "テンプレートの `th:text` に `customerName` が書かれているか",
       "`application.yml` に `customerName` のキーがあるか",
     ],
     answer: 0,
-    explanation: "`@ModelAttribute` は、パラメータ名と同じ名前のフィールドへ値を入れます。名前は Controller の引数ではなく、受け取るクラスの側にあります。`OrderSearchForm` を開いて、フィールド名が `customerName` かどうかを確かめましょう。",
+    explanation: "`@ModelAttribute` は、パラメータ名に対応する Setter（`customerName` なら `setCustomerName`）を通して値を入れます。名前は Controller の引数ではなく、受け取るクラスの側にあります。`OrderSearchForm` を開いて、`customerName` のフィールドと Setter があるかを確かめましょう。",
   },
   "web-cookie": {
     id: "web-cookie",
@@ -195,7 +195,7 @@ export const quizzes = {
   "java-transaction": {
     id: "java-transaction",
     question:
-      "`findById` で status を読んで判定したあと、条件の無い `UPDATE` で更新する承認処理がある。MySQL の既定の分離レベル（`REPEATABLE READ`）のまま、2 つのリクエストがほぼ同時に来ると、どうなる？",
+      "`findById` で status を読んで判定したあと、条件の無い `UPDATE` で更新する承認処理がある。MySQL の既定の分離レベル（`REPEATABLE READ`）のまま、1 つ目のリクエストが確定する前に、2 つ目のリクエストが `findById` を実行すると、どうなる？",
     choices: [
       "片方の SELECT は先に来た側が確定するまで待たされるので、二重には承認されない",
       "どちらも自分の SELECT の時点で PENDING を読むので、両方とも判定を通過する",
@@ -204,7 +204,7 @@ export const quizzes = {
     ],
     answer: 1,
     explanation:
-      "既定の `REPEATABLE READ` では、普通の SELECT はレコードをロックしません。2 つのリクエストは、それぞれ自分が読んだ時点では本当に PENDING なので、両方が判定を通ります。あとから来た側の UPDATE は、先に来た側がまだ確定していなければ確定を待ちますが、WHERE に状態の条件が無いので、待ったあとにそのまま更新します。UPDATE の WHERE に状態の条件を含める（楽観ロック）か、SELECT ... FOR UPDATE で先にレコードをロックする（悲観ロック）のが、よくある対処です。",
+      "既定の `REPEATABLE READ` では、普通の SELECT はレコードをロックしません。2 つのリクエストは、それぞれ自分が読んだ時点では本当に PENDING なので、両方が判定を通ります。あとから来た側の UPDATE は、先に来た側がまだ確定していなければ確定を待ちますが、WHERE に状態の条件が無いので、待ったあとにそのまま更新します。UPDATE の WHERE に状態の条件を含めて更新件数で判定する（楽観ロックの考え方）か、SELECT ... FOR UPDATE で先にレコードをロックする（悲観ロック）のが、よくある対処です。",
   },
   "java-template": {
     id: "java-template",
@@ -220,7 +220,7 @@ export const quizzes = {
   },
   "java-crosscut": {
     id: "java-crosscut",
-    question: "詳細の承認ボタンから Controller の `approve` に来る。ブレークポイントを置いたが止まらない。先に疑うのは？",
+    question: "詳細の承認ボタンを押すと、Controller の `approve` が呼ばれるはず。ブレークポイントを置いたが止まらず、Network タブでは応答が返っている。先に疑うのは？",
     choices: [
       "@Transactional の AOP プロキシが Service を包んでいる",
       "Filter、Interceptor、Spring Security など、Controller に届く前の処理",
@@ -251,7 +251,7 @@ export const quizzes = {
   },
   "read-call": {
     id: "read-call",
-    question: "Controller の `requestService.approve(...)` の approve にカーソルがある。呼ばれている側の中身を開く操作は？",
+    question: "Controller の `requestService.approve(...)` の approve にカーソルがある。呼ばれている側の中身を、いちばん手早く開く操作は？",
     choices: [
       "文字列検索で approve を全ファイルから探す",
       "定義へジャンプ（宣言または使用箇所に移動 / 宣言を開く）",
@@ -259,7 +259,7 @@ export const quizzes = {
       "呼び出し階層（Call Hierarchy）を開く",
     ],
     answer: 1,
-    explanation: "呼び出し先の中身は定義へジャンプです。参照検索は、今のメソッドを誰が呼んでいるかの一覧です。文字列検索だと同名が混ざります。呼び出し階層は呼び出し元・呼び出し先の両方をツリーで見せますが、1 段だけ開くには使い過ぎです。",
+    explanation: "呼び出し先の中身は定義へジャンプです。参照検索は、今のメソッドを誰が呼んでいるかの一覧です。文字列検索だと同名が混ざります。呼び出し階層でも呼び出し先は辿れますが、ツリーを開いてから選ぶ手間がかかります。1 段だけ開くなら、定義へジャンプが早いです。",
   },
   "read-history": {
     id: "read-history",
@@ -329,7 +329,7 @@ export const quizzes = {
       "RequestService のソースをもう一度最初から読む",
       "ID 15 と ID 16 の DB のレコードを見比べる",
       "サーバを再起動する",
-      "ログのレベルを DEBUG に上げて待つ",
+      "ログのレベルを DEBUG に変更して待つ",
     ],
     answer: 1,
     explanation: "一方は成功し一方は失敗するなら、両者を突き合わせるのが近道です。`t_request` を見比べると、`approver_id` だけ ID 16 が NULL になっています。",
@@ -390,7 +390,7 @@ export const quizzes = {
     choices: [
       "とりあえず `log.info` をたくさん足して再起動する",
       "既存ログの出力先を確認し、操作した時刻の ERROR や WARN を見る",
-      "ログレベルを DEBUG に上げてから、もう一度再現するのを待つ",
+      "ログレベルを DEBUG に変更してから、もう一度再現するのを待つ",
       "ERROR が無ければ、WARN は読まなくてよい",
     ],
     answer: 1,
@@ -406,7 +406,7 @@ export const quizzes = {
       "アプリの INFO ログをもう一度読み直す",
     ],
     answer: 1,
-    explanation: "動的処理は Java まで届いています。CSS の 404 は手前の HTTP サーバで止まっていることが多く、アプリログには出ません。",
+    explanation: "動的処理は Java まで届いています。CSS を手前の HTTP サーバが返す構成なら、404 もそこで返り、アプリログには出ません。",
   },
   "ts-log-pick": {
     id: "ts-log-pick",
@@ -449,7 +449,7 @@ export const quizzes = {
     question: "検証用環境だけで症状が出る。設定ファイルを見比べる前に、確かめておきたいのは？",
     choices: [
       "両方の環境で、同じビルドのアプリが動いているか",
-      "検証用環境のログレベルを DEBUG に上げられるか",
+      "検証用環境のログレベルを DEBUG に変更できるか",
       "ローカルの DB のバージョンを、検証用環境に合わせられるか",
       "怪しい `if` がソースのどこにあるか",
     ],
@@ -521,7 +521,7 @@ export const quizzes = {
     question: "承認の応答が返ってこない。5 秒あけて取った 2 回のスレッドダンプで、そのリクエストのスレッドは 2 回とも `RUNNABLE`、最上段は `SocketDispatcher.read0`、`cpu=` は変わらず、自分たちが書いたコードの最初の行は `NotificationClient.send` だった。最も疑わしいのは？",
     choices: [
       "自分たちのコードのループが終わらず、CPU を使い続けている",
-      "通知 API が応答を返さず、読み取りのタイムアウトも無いので待ち続けている",
+      "通知 API が応答を返さず、その応答を待ち続けている（読み取りのタイムアウトが無いか、長すぎる）",
       "ほかのスレッドと `synchronized` のロックを待ち合っている（デッドロック）",
       "コネクションプールの最大接続数が小さすぎる",
     ],
@@ -561,7 +561,7 @@ export const quizzes = {
   },
   "ts-net-check": {
     id: "ts-net-check",
-    question: "検証用環境のホストへ ping は通るが、Test-NetConnection の 8080 は失敗。まず疑うのは？",
+    question: "検証用環境のホスト名へ ping は通るが、同じホスト名への Test-NetConnection の 8080 は失敗。まず疑うのは？",
     choices: [
       "DNS の名前解決に失敗している",
       "8080 が FW で閉じている、または HTTP サーバやアプリがそのポートで待ち受けていない",
@@ -569,11 +569,11 @@ export const quizzes = {
       "Controller の `@GetMapping` のパス",
     ],
     answer: 1,
-    explanation: "ping はホスト到達、TCP はポート到達です。層が違います。ping が通っているので DNS の名前解決はできています。TCP が失敗する時点では、その上の TLS や HTTP、Controller のマッピングはまだ関係ありません。FW と、HTTP サーバやアプリの待ち受けを見ます。手前にロードバランサがある構成では、その向き先も確認します。",
+    explanation: "ping はホスト到達、TCP はポート到達です。層が違います。ホスト名で ping が通っているので、DNS の名前解決はできています。TCP が失敗する時点では、その上の TLS や HTTP、Controller のマッピングはまだ関係ありません。FW と、HTTP サーバやアプリの待ち受けを見ます。手前にロードバランサがある構成では、その向き先も確認します。",
   },
   "ts-middleware": {
     id: "ts-middleware",
-    question: "DB クライアントで直接つなぐと成功するのに、アプリからは処理が待たされる。まず疑うのは？",
+    question: "DB クライアントで同じ SQL を実行するとすぐ返るのに、アプリからは処理が待たされる。まず疑うのは？",
     choices: [
       "DB サーバの CPU 使用率",
       "アプリのコネクションプールの枯渇",
@@ -581,7 +581,7 @@ export const quizzes = {
       "DB のディスク I/O 待ち",
     ],
     answer: 1,
-    explanation: "DB に直接つながるなら DB 自体は動いています。アプリから待たされるときは、アプリ側のコネクションプールが枯渇していないかを疑いましょう。",
+    explanation: "同じ SQL が DB クライアントからすぐ返るなら、DB は応答できています。アプリから待たされるときは、アプリ側のコネクションプールが枯渇していないかを疑いましょう。",
   },
   "server-container-target": {
     id: "server-container-target",
@@ -739,7 +739,7 @@ export const quizzes = {
   },
   "sc-history-slow": {
     id: "sc-history-slow",
-    question: "申請履歴の検索が遅い。`GET /shinsei/requests/history` は 200。ログでは `searchHistory` の `Preparing` と `Total` のあいだが数秒。`EXPLAIN` で `t_request` の `type` は `ALL`。原因は？",
+    question: "申請履歴の検索が遅い。`GET /shinsei/requests/history` は 200。ログでは `searchHistory` の `Preparing` と `Total` のあいだが数秒。`EXPLAIN` で `t_request` の `type` は `ALL`、`possible_keys` は `NULL`。原因は？",
     choices: [
       "一覧の `list.js` が例外を出している",
       "履歴検索の SQL がフルスキャンになっている。この SQL で使えるインデックス候補が無い",
@@ -803,7 +803,7 @@ export const quizzes = {
   },
   "sc-impact-status": {
     id: "sc-impact-status",
-    question: "申請一覧の SQL は `status = 'PENDING'` です。`CANCELLED` を追加するとき、この SQL の修正は？",
+    question: "申請一覧は、ログインユーザが関わる未承認の申請を処理するための画面で、SQL は `status = 'PENDING'` です。取り下げ機能の見積もりのため、申請ステータスに `CANCELLED` を追加するとき、この一覧の SQL の修正は？",
     choices: [
       "取り下げ済みも一覧に出るよう、WHERE を直す",
       "申請一覧は未承認の作業画面なので、修正は不要",
@@ -875,7 +875,7 @@ export const quizzes = {
   },
   "sc-impact-approver-search": {
     id: "sc-impact-approver-search",
-    question: "申請履歴検索に承認者名の絞り込みを追加した。承認者が未定（`approver_id` が `NULL`）の申請への影響は？",
+    question: "申請履歴検索に承認者名の絞り込みを追加した。承認者名が入力されたときだけ、`v.display_name LIKE ...` を WHERE に足す。承認者が未定（`approver_id` が `NULL`）の申請への影響は？",
     choices: [
       "承認者名で絞り込むと、検索結果から消える",
       "承認者名が「未設定」として表示され、検索でもヒットする",

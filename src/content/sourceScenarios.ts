@@ -296,7 +296,7 @@ public void saveBatch(Long userId, Long approverId, List<String> titles) {
       },
       {
         type: "p",
-        text: "Controller が呼ぶのは、アノテーションの無い `submitBatch` です。そこから `saveBatch` を同じインスタンス内で呼んでいます。Spring の通常のプロキシ方式では、Controller に注入されるのは `RequestService` 本体ではなくそれを包んだプロキシです。`@Transactional` の付いた Java メソッドを Bean の外から呼ぶと、プロキシがトランザクションを開始してから本体を呼びます。この内部呼び出しはプロキシを通らず、`saveBatch` のアノテーションによるトランザクションは開始されません。",
+        text: "Controller が呼ぶのは、アノテーションの無い `submitBatch` です。そこから `saveBatch` を同じインスタンス内で呼んでいます。Spring の通常のプロキシ方式では、Controller に注入されるのは `InvestigationService` 本体ではなくそれを包んだプロキシです。`@Transactional` の付いた Java メソッドを Bean の外から呼ぶと、プロキシがトランザクションを開始してから本体を呼びます。この内部呼び出しはプロキシを通らず、`saveBatch` のアノテーションによるトランザクションは開始されません。",
       },
       {
         type: "p",
@@ -620,7 +620,7 @@ console.log(formResult.status, apiResult.status);`,
       },
       {
         type: "p",
-        text: "この再現用の実装では、フォームの応答は 400、API の応答は 200 です。API のレスポンスの ID で DB を確認すると、`title` が空文字のレコードがあります。SQL が成功したことと、業務上正しい入力であることは別です。",
+        text: "この再現用の実装では、フォームの応答は 400、API の応答は 200 です。API のレスポンスの ID で DB を確認すると、`title` が空文字のレコードがあります。SQL が成功したことと、業務上正しい入力であることは別です。試すのは手元の申請くんだけにし、できたレコードはあとで消しましょう。",
       },
       {
         type: "h2",

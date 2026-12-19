@@ -176,7 +176,7 @@ export const stackCases: StackCase[] = [
   {
     id: "sql",
     title: "一覧でステータスコード 500",
-    symptom: "申請一覧に行くとステータスコード 500（サーバエラー）になる。昨日まで動いていた。DB にカラムを足したという話がある。",
+    symptom: "申請一覧に行くとステータスコード 500（サーバエラー）になる。昨日まで動いていた。カラムを足す変更が入ったという話がある。",
     lines: [
       {
         kind: "exception",
@@ -216,7 +216,7 @@ export const stackCases: StackCase[] = [
       {
         kind: "exception",
         text: "Caused by: java.sql.SQLSyntaxErrorException: Unknown column 'priority' in 'field list'",
-        note: "Caused by が根因です。Mapper に priority を足したのに、検証用環境の DB で ALTER が未実施なのが典型です。",
+        note: "いちばん下の Caused by が最初に起きた例外です。Mapper の SQL に `priority` を足したのに、この環境の DB にはまだカラムが無い（ALTER を実行していない）ことを示しています。",
       },
     ],
   },
@@ -233,7 +233,7 @@ export const stackCases: StackCase[] = [
       {
         kind: "hint",
         text: "フォームに CSRF 用 hidden が無い / Ajax でヘッダを付け忘れ（Thymeleaf なら `th:action` で自動挿入されることが多い）",
-        note: "トークン不正の典型は 403 です。設定によっては 302 やログイン画面の HTML になることもあります。500 ではないので「エラーになっていない」と誤解しがちです。",
+        note: "トークン不正の応答は 403 が多いですが、設定によっては 302 でログイン画面へ戻されます。この例は後者です。500 ではないので「エラーになっていない」と誤解しがちです。",
       },
     ],
   },

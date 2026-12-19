@@ -121,7 +121,7 @@ export const javaMapTrack: Track = {
           type: "callout",
           kind: "note",
           title: "接続情報をサーブレットコンテナが持つこともある",
-          text: "外部の Tomcat に載せる構成では、DB の接続情報が `application.yml` に無く、Tomcat 側の設定（`context.xml` など）にあることがあります。アプリは JNDI（`java:comp/env/jdbc/...`）経由で DataSource を受け取るだけで、接続情報そのものは持ちません。`application.yml` に `spring.datasource` が無いときは、この構成を疑いましょう。同様に、DB ドライバなどの jar を Tomcat の共有ライブラリ（`$CATALINA_BASE/lib` など）に置く構成もあります。`pom.xml` に無い jar で動いていたら、この構成を疑いましょう。",
+          text: "外部の Tomcat に載せる構成では、DB の接続情報が `application.yml` に無く、Tomcat 側の設定（`context.xml` など）にあることがあります。アプリは JNDI（`java:comp/env/jdbc/...`）経由で DataSource を受け取るだけで、接続情報そのものは持ちません。`application.yml` に `spring.datasource` が無いときは、この構成を疑いましょう。",
         },
         {
           type: "h2",
@@ -775,7 +775,7 @@ Parameter 0 of constructor in jp.co.example.shinsei.service.MailService required
         { type: "h2", text: "スレッド間で共有される値" },
         {
           type: "p",
-          text: "スレッドごとに、呼び出している Java メソッドの位置や、ローカル変数は分かれます。一方、同じプロセスの中のオブジェクトは、複数のスレッドから使われることがあります。ローカル変数そのものはスレッドごとでも、その変数が参照するオブジェクトは、ほかのスレッドと同じものの場合があります。",
+          text: "スレッドごとに、呼び出している Java メソッドの位置や、ローカル変数は分かれます。ただし、ローカル変数が参照するオブジェクトは、ほかのスレッドと同じものの場合があります。",
         },
         {
           type: "p",
@@ -962,7 +962,7 @@ public void approve(Long requestId, Long approverId) {
         },
         {
           type: "p",
-          text: "承認処理を例にします。読んで判定し、それから更新するという順番自体に隙があります。`findById` の SELECT は、`update` より前に終わっており、その後の `update` には状態の条件が付いていません。ほぼ同時刻に来た 2 つのリクエストは、どちらも同じ `PENDING` を読み、どちらも判定を通過してしまいます。",
+          text: "承認処理を例にします。読んで判定し、それから更新するという順番自体に隙があります。`findById` の SELECT は、`update` より前に終わっており、その後の `update` には状態の条件が付いていません。1 つ目のリクエストが確定する前に 2 つ目が SELECT を実行すると、どちらも同じ `PENDING` を読み、どちらも判定を通過してしまいます。",
         },
         {
           type: "p",
@@ -1316,7 +1316,7 @@ public ModelAndView list(@AuthenticationPrincipal LoginUser user) {
           type: "callout",
           kind: "note",
           title: "@ModelAttribute は向きが 2 つ",
-          text: "`@ModelAttribute` は、書く場所で意味が変わります。\n① 引数に付けると、送られてきたフォームの値をオブジェクトへ詰め、その同じオブジェクトを画面にも渡します。\n② メソッド自体に付けると（引数ではなく）、そのメソッドの戻り値を、Controller 内のどのリクエストでも毎回 Model に足します。\n同じ名前でも別の仕組みなので、混同しないでください。テンプレートを読むときは `${...}` のキー名だけ見れば十分です。",
+          text: "`@ModelAttribute` は、書く場所で意味が変わります。\n① 引数に付けると、送られてきたフォームの値をオブジェクトへ詰め、その同じオブジェクトを画面にも渡します。\n② メソッド自体に付けると（引数ではなく）、そのメソッドの戻り値を、Controller 内のどのリクエストでも毎回 Model に足します。\nテンプレートを読むときは `${...}` のキー名だけ見れば十分です。",
         },
         {
           type: "p",
@@ -1381,7 +1381,7 @@ public String approve(
           rows: [
             ["`th:each`", "リストの繰り返し。要素ごとに内側のタグを出す", "`th:each=\"item : ${applications}\"`\n申請の件数だけ行が増える"],
             ["`th:text`", "画面に出す文字", "`th:text=\"${item.title}\"`\n画面に「交通費申請」などが出る"],
-            ["`th:if` / `th:unless`", "条件が true のときだけタグを出す。ボタンが無い原因になりやすい", "`th:if=\"${item.status == 'PENDING'}\"`\nPENDING の行だけ承認ボタンが出る"],
+            ["`th:if` / `th:unless`", "`th:if` は条件が true のとき、`th:unless` は false のときだけタグを出す。ボタンが無い原因になりやすい", "`th:if=\"${item.status == 'PENDING'}\"`\nPENDING の行だけ承認ボタンが出る"],
             ["`th:action` / `th:href`", "form の送信先、リンク先。`@{...}` に書いたパスの前に、`context-path`（申請くんなら `/shinsei`）が付く", "`th:action=\"@{/requests/{id}/approve(id=${item.id})}\"`\n承認ボタンの送信先になる"],
             ["`th:name` / `name`", "フォームの項目名。Controller の `@RequestParam` と対応", "`name=\"title\"`\n送信時の項目名が title になる"],
             ["`th:fragment` / `th:replace`", "共通の HTML を、個別の画面から読み込む", "`layout.html` が共通、`list.html` が個別"],

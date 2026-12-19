@@ -290,7 +290,7 @@ WHERE id = 16;`,
           type: "ul",
           items: [
             "POST が 500 なら、操作時刻のサーバログを先に見る。「エラーが発生しました」だけでは原因は分からない",
-            "スタックトレースでは、org.springframework や java. の行は飛ばし、自分たちが書いたコードの最初の at 行からソースを開く",
+            "スタックトレースでは、まず自分たちが書いたコードの最初の at 行を探し、そこからソースを開く",
             "変数の値が原因なら、その値がセットされている箇所を追う",
           ],
         },
@@ -703,7 +703,7 @@ mailService.notifyApplicant(request);`,
         },
         {
           type: "p",
-          text: "`catch (Exception e)` で例外を捕まえていますが、ログには `e` を渡していません。これでは、例外の種類もスタックトレースも残らず、`WARN` の 1 行だけが手がかりになります。原因を確かめるには、いったん `log.warn(\"...\", e)` のようにログへ `e` を渡すよう直し、もう一度承認を再現させましょう。デバッガでこの `catch` にブレークポイントを張っても、同じ変数を確認できます。",
+          text: "`catch (Exception e)` で例外を捕まえていますが、ログには `e` を渡していません。これでは、例外の種類もスタックトレースも残らず、`WARN` の 1 行だけが手がかりになります。原因を確かめるには、いったん `log.warn(\"...\", e)` のようにログへ `e` を渡すよう直し、検証用環境で、未承認の別の申請を承認して再現させましょう。デバッガでこの `catch` にブレークポイントを張っても、同じ変数を確認できます。",
         },
         {
           type: "code",
@@ -1673,7 +1673,7 @@ v      eq_ref PRIMARY       PRIMARY  1    Using where`,
         },
         {
           type: "p",
-          text: "インデックスが使えないと、条件に合わないレコードも読む必要があります。返す件数より多く読むのは、そのためです。約 85 万件読んでいるので、フルスキャンに時間がかかっています。",
+          text: "インデックスが使えないと、条件に合わないレコードも読む必要があります。返す件数より多く読むのは、そのためです。全件を読むので、フルスキャンに時間がかかっています。",
         },
         {
           type: "p",
@@ -1710,7 +1710,7 @@ v      eq_ref PRIMARY       PRIMARY  1    Using where`,
         },
         {
           type: "p",
-          text: "検証用 DB では、`t_request` がフルスキャンです。約 85 万件読んで、返しているのは 1204 件でした。履歴が多いユーザで、応答が遅くなっていました。",
+          text: "検証用 DB では、`t_request` がフルスキャンです。全件（見積もりで約 85 万件）を読んで、返しているのは 1204 件でした。履歴が多いユーザで、応答が遅くなっていました。",
         },
         {
           type: "callout",
@@ -1845,7 +1845,7 @@ TcpTestSucceeded : False`,
           type: "ul",
           items: [
             "`ss -tlnp | grep 8080` … 8080 ポートで待ち受けしているプロセスがあるかを出す",
-            "`curl -I http://localhost:8080/shinsei/login` … サーバ自身（localhost）からログイン URL へ HTTP を送る。`-I` は本文を捨て、ステータスコードとヘッダだけを表示する",
+            "`curl -I http://localhost:8080/shinsei/login` … サーバ自身（localhost）からログイン URL へ HTTP を送る。`-I` は HEAD メソッドで送り、ステータスコードとヘッダだけを受け取る",
           ],
         },
         {
@@ -2114,7 +2114,7 @@ $`,
         },
         {
           type: "p",
-          text: "該当する行がありません。プロセスがそもそも起動していないということです。手動で起動を試してみます。",
+          text: "該当する行がありません。プロセスがそもそも起動していないということです。手動で起動を試してみます。成功するとそのままアプリが動き出すので、確認が終わったら Ctrl+C で止めましょう。",
         },
         {
           type: "code",
@@ -2565,7 +2565,7 @@ requestMapper.update(request);`,
           type: "callout",
           kind: "note",
           title: "テーブル定義の場所",
-          text: "申請くんは、テーブル定義を `schema.sql` 1 つにまとめています。一方、マイグレーションツールの Flyway を使うアプリでは、`V1__create_tables.sql`、`V2__add_department.sql` のように、テーブル定義を変えるたびに SQL ファイルが増えます。そのため、ファイルから最新の定義を知るには、これらを番号順にすべて読む必要があります。Liquibase など、ほかのマイグレーションツールでも、最新の定義が 1 か所にまとまっていない点は同じです。また、ファイルと稼働中の DB がずれていることもあるので、DB の定義を直接見るのが最も正確です。Flyway を使うアプリなら、DB の `flyway_schema_history` テーブルで、どの変更まで適用済みかを確認できます。",
+          text: "申請くんは、テーブル定義を `schema.sql` 1 つにまとめています。一方、マイグレーションツールの Flyway を使うアプリでは、`V1__create_tables.sql`、`V2__add_department.sql` のように、テーブル定義を変えるたびに SQL ファイルが増えます。そのため、ファイルから最新の定義を知るには、これらを番号順にすべて読む必要があります。また、ファイルと稼働中の DB がずれていることもあるので、DB の定義を直接見るのが最も正確です。",
         },
         {
           type: "h3",
@@ -3084,7 +3084,7 @@ CREATE TABLE IF NOT EXISTS t_request (
           type: "callout",
           kind: "trap",
           title: "SecurityConfig にロールを足しても解決しない",
-          text: "`SecurityConfig` の `.antMatchers(\"/admin/**\").hasRole(\"ADMIN\")` のような書き方は、URL ごとに一律で許可・拒否を決める仕組みです。「部長職なら、どの申請でも承認できる」という条件には使えますが、「この申請の承認者は誰か」という 1 件ごとのデータに基づく判定はできません。今回のような、レコードの中身を見て判定する権限チェックは、`SecurityConfig` ではなく `RequestService` 側に書くことになります。Filter / Interceptor / AOP がリクエストの受付を丸ごと制御するのに対し、業務データに基づく判定はビジネスロジックの役目です。",
+          text: "`SecurityConfig` の `.antMatchers(\"/admin/**\").hasRole(\"ADMIN\")` のような書き方は、URL ごとに一律で許可・拒否を決める仕組みです。「部長職なら、どの申請でも承認できる」という条件には使えますが、「この申請の承認者は誰か」という 1 件ごとのデータに基づく判定はできません。今回のような、レコードの中身を見て判定する権限チェックは、`SecurityConfig` ではなく `RequestService` 側に書くことになります。",
         },
         {
           type: "h3",
@@ -3315,7 +3315,7 @@ public class HistorySearchCondition {
           type: "callout",
           kind: "trap",
           title: "足し忘れても検索は通るが、承認者名の条件は保存されない",
-          text: "このクラスに `approverName` を足し忘れると、検索そのものは通っても、承認者名の条件だけがセッションに保存されません。似た症状の既存の不具合「申請履歴から詳細を開いて戻ると、検索条件が消える」は、セッションのキー文字列が保存側と読み出し側で食い違っていたのが原因で、今回とは原因が別です。ただし「検索条件を保存する仕組みに新しい項目を通し忘れる」という点は同じ種類の見落としなので、新しい項目を追加するときは、既存の仕組み全体に本当に通っているかを 1 つずつ確認しましょう。",
+          text: "このクラスに `approverName` を足し忘れると、検索そのものは通っても、承認者名の条件だけがセッションに保存されません。新しい項目を追加するときは、検索条件を保存する仕組みの全体に、その項目が通っているかを 1 つずつ確認しましょう。",
         },
         {
           type: "p",
@@ -3477,7 +3477,7 @@ public void approve(Long requestId, Long approverId) {
         },
         {
           type: "p",
-          text: "`update` のあとに `mailService.notifyApplicant(request)` を呼んでいます。Slack 通知も、同じ位置に追加するのが素直です。",
+          text: "`update` のあとに `mailService.notifyApplicant(request)` を呼んでいます。Slack 通知も同じ位置に追加できますが、ここはトランザクションの中です。通知を送ったあとで処理がロールバックすると、「承認されました」の通知だけが残ります。確定してから送るなら、コミットのあとで動く `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` などを使います。",
         },
         {
           type: "h3",
@@ -3485,7 +3485,7 @@ public void approve(Long requestId, Long approverId) {
         },
         {
           type: "p",
-          text: "Webhook の URL は、ソースに直接書かず、設定ファイルから読み込みます。",
+          text: "Webhook の URL は、知っていれば誰でも投稿できる秘密の値です。ソースにも、リポジトリに入る設定ファイルにも直接書かず、環境変数から渡します。",
         },
         {
           type: "code",
@@ -3493,7 +3493,7 @@ public void approve(Long requestId, Long approverId) {
           lang: "yaml",
           code: `app:
   slack:
-    webhook-url: https://hooks.slack.com/services/xxxx`,
+    webhook-url: \${SLACK_WEBHOOK_URL}`,
         },
         {
           type: "code",
@@ -3519,7 +3519,7 @@ public class SlackNotificationService {
         },
         {
           type: "p",
-          text: "「設定値を読む Java コード」で見た `@Value` が、ここでも使えます。環境ごとに Webhook の URL を変えたいなら、`application-dev.yml` のように環境別のファイルに分けるか、`spring.config.import` で別ファイルに切り出す構成も選べます。",
+          text: "「設定値を読む Java コード」で見た `@Value` が、ここでも使えます。`${SLACK_WEBHOOK_URL}` には、起動時の環境変数の値が入ります。",
           link: {
             label: "設定値を読む Java コード",
             to: "/tracks/java-map/yml#h-1",
@@ -3578,7 +3578,8 @@ public class SlackNotificationService {
           headers: ["箇所", "いま", "修正の要否"],
           rows: [
             ["`RequestService.approve`", "メール通知のみ", "要修正。Slack 通知の呼び出しを追加"],
-            ["`application.yml`", "Slack 関連の設定なし", "要追加。Webhook URL などの設定キー"],
+            ["`application.yml`", "Slack 関連の設定なし", "要追加"],
+            ["通知を送るタイミング", "（メールは）トランザクションの中で送る", "コミットのあとで送るかを依頼者と決める"],
             ["Slack 通知サービス（新規）", "存在しない", "新規作成。`RestTemplate` などで呼び出す"],
             ["失敗時の扱い", "（メールは）失敗を握りつぶす", "同じ方針でよいか依頼者へ確認"],
             ["タイムアウトの設定", "（外部呼び出しの前例なし）", "要設定。無いと DB コネクションを長く占有する"],
@@ -3598,7 +3599,7 @@ public class SlackNotificationService {
           type: "ul",
           items: [
             "似た処理（メール通知）がすでにあれば、その設計方針をそのまま踏襲できるか、変えるべきかを考える",
-            "外部呼び出しの設定は、ソースに埋め込まず `@Value` などで持たせる",
+            "Webhook の URL のような秘密の値は、ソースにも設定ファイルにも書かず、環境変数から渡す",
             "`@Transactional` の中で遅い外部呼び出しをすると、DB コネクションを長く占有する。タイムアウトの設定が要る",
             "失敗時の扱い（握りつぶす／リトライする）は仕様なので、依頼者へ確認する",
           ],

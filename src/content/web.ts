@@ -653,7 +653,7 @@ public class RequestController {
         },
         {
           type: "p",
-          text: "HTML のフォームが送れる HTTP メソッドは、GET と POST だけです。`@PutMapping` や `@DeleteMapping` の Java メソッドをフォームから呼ぶアプリでは、hidden の `_method`（`_method=delete` など）を付けて POST で送ります。サーバのフィルタ（Spring なら `HiddenHttpMethodFilter`）が、それを DELETE などとして扱います。Spring Boot 2.2 以降では、このフィルタは既定で無効です。`spring.mvc.hiddenmethod.filter.enabled=true` を設定しているかを確認しましょう。Thymeleaf の `th:method=\"delete\"` はこの hidden を自動で足します。Network タブでは POST と表示されるので、Form Data の `_method` の値で Java メソッドを探しましょう。",
+          text: "HTML のフォームが送れる HTTP メソッドは、GET と POST だけです。`@PutMapping` や `@DeleteMapping` の Java メソッドをフォームから呼ぶアプリでは、hidden の `_method`（`_method=delete` など）を付けて POST で送ります。サーバのフィルタ（Spring なら `HiddenHttpMethodFilter`）が、それを DELETE などとして扱います。Thymeleaf の `th:method=\"delete\"` はこの hidden を自動で足します。Network タブでは POST と表示されるので、Form Data の `_method` の値で Java メソッドを探しましょう。",
         },
         { type: "quiz", id: "web-form-post" },
       ],
@@ -1579,7 +1579,7 @@ fetch("/api/requests", {
         },
         {
           type: "p",
-          text: "トークンをどこに保存するかは、アプリによって違います。この例では `localStorage` から読んでいます。どこに置くのが安全かは意見が分かれますが、調査では保存場所より先に、リクエストにトークンが付いているかを確認しましょう。",
+          text: "トークンをどこに保存するかは、アプリによって違います。この例では `localStorage` から読んでいます。`localStorage` のトークンは、画面に XSS の穴があると JavaScript から盗まれます。調査では保存場所より先に、リクエストにトークンが付いているかを確認しましょう。",
         },
         {
           type: "p",
