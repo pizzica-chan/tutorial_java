@@ -30,7 +30,7 @@ export const serverNetworkTrack: Track = {
             ["サーブレットコンテナ", "Tomcat、Jetty", "Java の画面や API を動かす"],
           ],
         },
-        { type: "diagram", name: "arch-roles", caption: "手前の HTTP サーバは無いこともあります。Java は、どれかのサーブレットコンテナで動きます。" },
+        { type: "diagram", name: "arch-roles", caption: "手前の HTTP サーバは無いこともあります。Java の Web アプリは、どれかのサーブレットコンテナで動きます。" },
         {
           type: "callout",
           kind: "trap",
@@ -334,7 +334,7 @@ ENTRYPOINT ["java", "-Duser.timezone=Asia/Tokyo", "-jar", "app.jar"]`,
         },
         {
           type: "p",
-          text: "db の `\"3306:3306\"` も同じ指定です。ホスト OS から TCP で `127.0.0.1:3306` に接続すると、この公開ポートを通って db に届きます。app コンテナ内では `localhost` や `127.0.0.1` が app 自身を指すため、`db:3306` を使います。",
+          text: "db の `\"3306:3306\"` も同じ指定です。ホスト OS から TCP で `127.0.0.1:3306` に接続すると、この公開ポートを通って db に届きます。app コンテナ内では `localhost` や `127.0.0.1` が app 自身を指すため、`db:3306` を使います。この書き方では、同じネットワークのほかの PC からも 3306 に接続できます。自分の PC からだけにするなら `\"127.0.0.1:3306:3306\"` と書きます。",
         },
         {
           type: "code",
@@ -716,7 +716,7 @@ appuser   1842  java -jar shinsei-kun.jar`,
         },
         {
           type: "p",
-          text: "`Permission denied` で失敗すれば、`appuser` にそのディレクトリへ書き込む権限がありません。",
+          text: "`Permission denied` で失敗すれば、`appuser` に書き込む権限がありません。`app.log` がすでにあればそのファイルの、無ければディレクトリの権限です。",
         },
         {
           type: "h3",
@@ -836,7 +836,7 @@ LISTEN  0       100                    *:8080                *:*      users:(("j
         },
         {
           type: "p",
-          text: "どちらも `PID`（プロセス ID）と `COMMAND`（コマンド名）が分かります。同じポートに、想定していない別プロセスが待ち受けていないかを確認しましょう。",
+          text: "どちらも `PID`（プロセス ID）と `COMMAND`（コマンド名）が分かります。root（または sudo）で実行しないと、ほかのユーザのプロセスの PID とコマンド名は分かりません。同じポートに、想定していない別プロセスが待ち受けていないかを確認しましょう。",
         },
         {
           type: "h3",
@@ -991,7 +991,7 @@ java    1842 appuser   8w   REG    8,1    48213 123457 app.log`,
           type: "table",
           headers: ["症状", "アプリログ", "HTTP サーバのログを見る理由"],
           rows: [
-            ["HTML は 200、CSS / JS だけ 404", "一覧の INFO は出る", "静的ファイルは手前で返している。パスや alias / location のずれ"],
+            ["HTML は 200、CSS / JS だけ 404", "一覧の INFO は出る", "手前が静的ファイルを返す構成なら、パスや alias / location のずれ"],
             ["ブラウザは 502", "無い、または少ない", "後ろのアプリに届いていない。後ろへの接続失敗（nginx でいう upstream 接続失敗）"],
             ["ブラウザは 503", "無いこともあれば、出ていることも", "手前で弾かれたか、アプリ自身の過負荷・メンテナンス。アプリのログも確認する"],
             ["操作したのにアプリログが無い", "無い", "手前で止まった、別ホストに振られた、静的だけ返した、など"],
@@ -1026,7 +1026,7 @@ java    1842 appuser   8w   REG    8,1    48213 123457 app.log`,
         },
         {
           type: "p",
-          text: "3 行とも同じ接続元 IP・同じ時刻です。`/shinsei/css/app.css` への GET だけ 404 で、`/shinsei/requests` と `/shinsei/js/app.js` は 200 です。`/shinsei/requests` が 200 なので、動的処理は Java まで届いています。CSS を nginx が返す構成なら、nginx の `location` や `alias` のずれを疑いましょう。CSS も Java へ転送している構成なら、404 を返したのは Java です。出力先と書式は環境次第です。",
+          text: "3 行とも同じ接続元 IP・同じ時刻です。`/shinsei/css/app.css` への GET だけ 404 で、`/shinsei/requests` と `/shinsei/js/app.js` は 200 です。`/shinsei/requests` が 200 なので、動的処理は Java まで届いています。CSS を nginx が返す構成なら、nginx の `location` や `alias` のずれを疑いましょう。CSS も Java へ転送している構成なら、404 を返したのは Java です。",
         },
         {
           type: "table",
@@ -1044,7 +1044,7 @@ java    1842 appuser   8w   REG    8,1    48213 123457 app.log`,
           type: "callout",
           kind: "note",
           title: "接続元 IP は NAT されていることがある",
-          text: "先頭の IP は、あくまで HTTP サーバに直接つないできた相手のアドレスです。手前にロードバランサやリバースプロキシ、社内 NAT があると、ここに残るのはその機器の IP で、利用者本人の IP ではないことがあります。本来の送信元は `X-Forwarded-For` ヘッダに入っていることがありますが、詰め方は構成次第で、途中の機器が正しく引き継いでいるとは限りません。",
+          text: "先頭の IP は、あくまで HTTP サーバに直接つないできた相手のアドレスです。手前にロードバランサやリバースプロキシ、社内 NAT があると、ここに残るのはその機器の IP で、利用者本人の IP ではないことがあります。本来の送信元は `X-Forwarded-For` ヘッダに入っていることがあります。ただし、このヘッダは利用者の側でも付けられるので、信頼できる手前の機器が付けた値かを確かめてから使いましょう。",
         },
         { type: "quiz", id: "ts-http-log" },
       ],
@@ -1205,7 +1205,7 @@ intranet.example.co.jp [10.20.30.40] へのルートをトレースしていま�
           type: "callout",
           kind: "note",
           title: "プロトコルとポートで経路が変わる",
-          text: "ブラウザは HTTP を TCP で送ります。ポートは 80 や 443、8080 など、接続先で決まります。traceroute の既定が ICMP や UDP だと、見える経路が変わることがあります。途中の FW の許可だけでなく、ポリシーベースルーティングのように、プロトコルやポートで道を分ける制御もあります。HTTP と同じ TCP で経路を見るには、上の Linux の TCP の例（`traceroute -T -p 8080`）を使いましょう。Windows の tracert は ICMP のままなので、ポートまで届くかは次で確認しましょう。",
+          text: "ブラウザは HTTP を TCP で送ります。ポートは 80 や 443、8080 など、接続先で決まります。traceroute の既定が ICMP や UDP だと、見える経路が変わることがあります。HTTP と同じ TCP で経路を見るには、上の Linux の TCP の例（`traceroute -T -p 8080`）を使いましょう。Windows の tracert は ICMP のままなので、ポートまで届くかは次で確認しましょう。",
         },
         {
           type: "h2",
@@ -1300,7 +1300,7 @@ nc: connect to intranet.example.co.jp (10.20.30.40) port 8080 (tcp) failed: Conn
           type: "code",
           title: "例（申請一覧）",
           lang: "shell",
-          code: `# ヘッダだけ見る（本文は捨てる）
+          code: `# HEAD メソッドで送り、ステータスコードとヘッダだけを見る
 # Windows PowerShell では curl.exe と打つ（curl だけだと Invoke-WebRequest の別名になる）
 curl -I http://intranet.example.co.jp:8080/shinsei/requests
 
@@ -1496,6 +1496,7 @@ shinsei-7d8f9c6b5d-abcde   0/1     CrashLoopBackOff   7          12m`,
         {
           type: "ul",
           items: [
+            "コンテナが一覧に無い … 止まったままのコンテナは `docker ps` に出ない。`docker ps -a` で確認する",
             "Docker の `STATUS` が `Up` 以外（`Restarting` など）… 起動直後に終了している可能性",
             "Kubernetes の `STATUS` が `CrashLoopBackOff` … 起動に失敗して再起動を繰り返している",
             "`RESTARTS`（Kubernetes）の回数が多い … 終了と再起動を繰り返している可能性",

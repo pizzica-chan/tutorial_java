@@ -440,7 +440,7 @@ public String search(@ModelAttribute OrderSearchForm form, Model model) {
           type: "callout",
           kind: "trap",
           title: "名前の不一致",
-          text: "フォームの `name` と、サーバ側で受け取る名前（`@RequestParam` の名前や、`@ModelAttribute` で受け取るクラスのフィールド名）が違うと、Java の引数やフィールドが null のままになることがあります。400 やバリデーションエラーになることもあります。画面、Network タブ、Java の引数を並べて確認しましょう。",
+          text: "フォームの `name` と、サーバ側で受け取る名前（`@RequestParam` の名前や、`@ModelAttribute` で受け取るクラスの Setter に対応する名前）が違うと、Java の引数やフィールドが null のままになることがあります。400 やバリデーションエラーになることもあります。画面、Network タブ、Java の引数を並べて確認しましょう。",
         },
         {
           type: "callout",
@@ -1579,7 +1579,7 @@ fetch("/api/requests", {
         },
         {
           type: "p",
-          text: "トークンをどこに保存するかは、アプリによって違います。この例では `localStorage` から読んでいます。どこに置くのが安全かは意見が分かれますが、調査では保存場所より先に、リクエストにトークンが付いているかを確認しましょう。",
+          text: "トークンをどこに保存するかは、アプリによって違います。この例では `localStorage` から読んでいます。`localStorage` のトークンは、画面に XSS の穴があると JavaScript から盗まれます。調査では保存場所より先に、リクエストにトークンが付いているかを確認しましょう。",
         },
         {
           type: "p",

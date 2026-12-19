@@ -56,7 +56,7 @@ export const troubleshootMap: ObservableGroup[] = [
         cause: ["クライアント", "サーバ"],
         causeNote: "fetch で呼んでいる API の URL が、意図どおりかどうかで分かれます",
         check: "Console のメッセージで、fetch で呼んでいる API の URL と、画面のオリジン（`from origin` のあと）を確認しましょう。",
-        tells: "API の URL が意図と違うオリジン（http と https、ポートの違いなど）を指しているなら、フロント側の設定の誤りです。意図どおりなら、API の応答がその画面のオリジンを許可していません。直すのは API 側の応答ヘッダです。API のアクセスログには、リクエストが残っていることがあります。",
+        tells: "API の URL が意図と違うオリジン（http と https、ポートの違いなど）を指しているなら、フロント側の設定の誤りです。意図どおりなら、API の応答がその画面のオリジンを許可していません。直すのは API 側の応答ヘッダです。プリフライト（OPTIONS）が必要なリクエストで許可されなかったときは、本来のリクエストは送られず、API のアクセスログに残るのは OPTIONS だけです。プリフライトの無い GET などは API まで届いてログに残り、応答を JavaScript が読めないだけです。",
         links: [
           { label: "Web API から JSON を受け取る", to: "/tracks/web/api-json" },
           { label: "どこまで届いたか", to: "/tracks/troubleshoot/divide" },
@@ -77,7 +77,8 @@ export const troubleshootMap: ObservableGroup[] = [
       {
         symptom: "ログイン画面に戻される、または権限エラーのメッセージが出る",
         keywords: ["401", "403", "forbidden", "unauthorized", "セッション切れ", "ログアウトされる", "権限不足", "アクセス拒否"],
-        cause: ["サーバ"],
+        cause: ["クライアント", "サーバ"],
+        causeNote: "ブラウザがセッション ID の Cookie を送っているかどうかで分かれます",
         check: "Network タブのステータスコードと `Location`、Cookie を確認しましょう。",
         tells: "ステータスコードと `Location` で、飛ばされた先が分かります。Cookie で、セッション ID を送っているかが分かります。権限が足りないときのステータスコードや画面は、アプリによって違います。",
         links: [{ label: "トラブル例：ログイン画面へ戻される / 権限エラー", to: "/tracks/troubleshoot/p-auth" }],
@@ -191,9 +192,10 @@ export const troubleshootMap: ObservableGroup[] = [
       {
         symptom: "操作しても反応が無い、または読み込みが終わらない",
         keywords: ["フリーズ", "読み込み中のまま", "ぐるぐる", "応答が無い", "疎通", "502", "bad gateway"],
-        cause: ["ネットワーク"],
+        cause: ["ネットワーク", "サーバ"],
+        causeNote: "アプリのログに操作した時刻の行があるかどうかで分かれます",
         check: "アプリのログに、操作した時刻の行があるかを確認しましょう。",
-        tells: "行が無ければ、まだアプリに届いていません。見ているログが違う、別インスタンスで動いている、手前の HTTP サーバで止まっている、なども疑わしいです。Controller の中はまだ関係ありません。",
+        tells: "行が無ければ、アプリに届いていないか、届いても処理が始まっていません（スレッドが足りない、GC で止まっているなど）。見ているログが違う、別インスタンスで動いている、手前の HTTP サーバで止まっている、なども疑わしいです。",
         links: [
           { label: "アプリログの場所と読み方", to: "/tracks/troubleshoot/logs" },
           { label: "ネットワークの疎通確認", to: "/tracks/server-network/net-check" },
@@ -206,7 +208,7 @@ export const troubleshootMap: ObservableGroup[] = [
         cause: ["ネットワーク", "サーバ"],
         causeNote: "待っているのが Network タブ側か、アプリのログ側かで分かれます",
         check: "Network タブの待ち時間と、アプリのログの時刻の空きを見比べましょう。",
-        tells: "Network タブだけ長ければ、遅い箇所はアプリに入る前（待ち行列、ロードバランサ、DNS）です。ログの時刻差が大きければ、遅い箇所はアプリの中です。",
+        tells: "Network タブの待ち時間には、アプリの処理時間も含まれます。待ち時間が長いのにログの時刻差が短ければ、遅い箇所はアプリに入る前（待ち行列、ロードバランサなど）です。ログの時刻差も長ければ、遅い箇所はアプリの中です。",
         links: [
           { label: "トラブル例：遅い", to: "/tracks/troubleshoot/p-slow" },
           { label: "[障害調査] 申請履歴の検索が遅い", to: "/tracks/scenario/history-slow" },
@@ -248,7 +250,7 @@ export const troubleshootMap: ObservableGroup[] = [
         symptom: "デプロイした直後から、その環境の画面が 1 つも開かない",
         keywords: ["デプロイ後に起動しない", "リリース後", "起動失敗", "Permission denied", "502", "bad gateway"],
         cause: ["サーバ"],
-        check: "アプリのプロセスが起動しているかを `ps` で確認しましょう。起動していなければ、アプリの実行ユーザで手動起動して、出るメッセージを読みましょう。",
+        check: "アプリのプロセスが起動しているかを `ps` で確認しましょう。起動していなければ、アプリの実行ユーザで手動起動して、出るメッセージを読みましょう。ほかに同じアプリが動いていないことを先に確かめ、環境変数や作業ディレクトリは、サービスとして動かすときと同じにしましょう。",
         tells: "デプロイ直後だけ起きるなら、変わったのは資材か設定か権限です。起動時のメッセージに `Permission denied` があれば、原因はコードではなく、ファイルの所有者と権限です。",
         links: [
           { label: "[障害調査] デプロイ後、検証用環境でアプリが起動しなくなった", to: "/tracks/scenario/process-user" },
@@ -292,7 +294,7 @@ export const troubleshootMap: ObservableGroup[] = [
         keywords: ["更新されない", "反映されない", "保存されない", "ロールバック", "コミットされていない"],
         cause: ["サーバ"],
         check: "アプリのログで、その操作の UPDATE とバインドした値を確認しましょう。そのあと、その ID のレコードを DB でも確認しましょう。",
-        tells: "UPDATE の行が無ければ、更新処理まで届いていません。行はあるのに DB が変わっていなければ、別の ID を更新した、コミットされていない、読み書きで別の DB を見ている、などが疑わしいです。",
+        tells: "SQL をログに出す設定なのに UPDATE の行が無ければ、UPDATE は実行されていません。行はあるのに DB が変わっていなければ、別の ID を更新した、コミットされていない、読み書きで別の DB を見ている、などが疑わしいです。",
         links: [
           { label: "トラブル例：件数・更新結果がおかしい", to: "/tracks/troubleshoot/p-data" },
           { label: "アプリのログで処理を追う", to: "/tracks/troubleshoot/log-follow" },

@@ -286,7 +286,7 @@ public class RequestApiController {
             { title: "処理の入口", text: "URL と HTTP メソッド。Controller またはバッチから読み始める。" },
             { title: "分岐", text: "権限、ステータス、null。該当する if を特定。止められるならデバッガで値を見る。" },
             { title: "永続化・外部呼び出し", text: "DB への SQL 実行やファイルの書き込みなど永続化のほか、外部 API の呼び出しもここに含みます。" },
-            { title: "出口", text: "画面メッセージ、リダイレクト。メール送信のように、応答とは別にあとで動く処理（非同期の後処理）もここに入る。" },
+            { title: "出口", text: "画面メッセージ、リダイレクト、非同期の後処理。" },
           ],
         },
         {
@@ -482,7 +482,7 @@ mailService.notifyApplicant(request);`,
               "「`requestService.approve`」はヒットする。「`disapprove`」も `approve` を含むのでヒットする",
             ],
             [
-              "`approve` という単語だけ。`\\b` は単語の区切り（英数字とそれ以外の境目）",
+              "`approve` という単語だけ。`\\b` は単語の区切り（英数字や `_` と、それ以外の境目）",
               "`\\bapprove\\b`",
               "「`requestService.approve`」はヒットする。「`disapprove`」は、`approve` の直前が単語の区切りではないのでヒットしない",
             ],
@@ -1110,7 +1110,7 @@ r1187 | sato-t | 2026-03-12 10:14:22 +0900 | 1 line
         },
         {
           type: "p",
-          text: "`#{title}` は、渡されたオブジェクト（ここでは `request`）の `getTitle()` を呼び、その値を SQL のプレースホルダに埋め込む書き方です。宣言・引数・代入・SQL のバインドをひとつずつ辿れば、値の流れは追えます。",
+          text: "`#{title}` は、渡されたオブジェクト（ここでは `request`）の `getTitle()` を呼び、その値を SQL のプレースホルダの値として渡す書き方です。宣言・引数・代入・SQL のバインドをひとつずつ辿れば、値の流れは追えます。",
         },
         {
           type: "p",
@@ -1204,7 +1204,7 @@ request.getApproverId().equals(userId); // NPE`,
         },
         {
           type: "p",
-          text: "見るだけでなく、書き換えることもできます。特定の条件でしか通らない `if` のように、その状況を毎回用意するのが大変な分岐でも、止めた場所で変数を狙った値に書き換えれば、実際にその分岐を通して確認できます。",
+          text: "見るだけでなく、書き換えることもできます。特定の条件でしか通らない `if` のように、その状況を毎回用意するのが大変な分岐でも、止めた場所で変数を狙った値に書き換えれば、実際にその分岐を通して確認できます。書き換えたまま再開すると、その値で DB の更新やメール送信まで進むので、検証用の環境で使いましょう。",
         },
         {
           type: "p",
@@ -1461,7 +1461,7 @@ if (!"PENDING".equals(request.getStatus())) {
           type: "callout",
           kind: "note",
           title: "要素に付いたイベントの一覧",
-          text: "ブラウザによっては、Elements タブで要素を選ぶと、その要素と親に登録されているイベントの一覧を見られます。Chrome の Event Listeners がこれにあたります。ファイル名と行が出るので、そこから JavaScript を開けます。表示や名前はブラウザによって違います。",
+          text: "ブラウザによっては、Elements タブで要素を選ぶと、その要素と親に登録されているイベントの一覧を見られます。Chrome の Event Listeners がこれにあたります。ファイル名と行が出るので、そこから JavaScript を開けます。",
         },
         {
           type: "callout",
@@ -1498,7 +1498,7 @@ if (!"PENDING".equals(request.getStatus())) {
         },
         {
           type: "p",
-          text: "申請くんのように `<script>` で読み込んだ JavaScript は、同じページの中で名前を共有します。`function` で定義した名前は、別のファイルからも呼べます。`<script type=\"module\">` で読み込むモジュールは名前を共有しないので、`import` の行で呼び出し元を確かめましょう。",
+          text: "申請くんのように `<script>` で読み込んだ JavaScript は、同じページの中で名前を共有します。`function` で定義した名前は、別のファイルからも呼べます。`<script type=\"module\">` で読み込んだファイルの間では、名前は共有されません。",
         },
         {
           type: "p",

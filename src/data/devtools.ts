@@ -148,6 +148,7 @@ export const devtools: DevtoolsSection[] = [
               "リクエストを右クリックし、Copy → Copy as cURL を選びましょう。",
               "URL・ヘッダ・Cookie・送った値が、まとめて1つの curl のコマンドになります。",
               "サーバや別の PC で実行すれば、ブラウザを使わずに同じリクエストを試せます。",
+              "コマンドには Cookie（セッション ID）も入ります。人に渡したり、チケットに貼ったりしないようにしましょう。POST などを実行し直すと、登録や更新がもう一度行われます。",
             ],
             links: [{ label: "ネットワークの疎通確認", to: "/tracks/server-network/net-check" }],
           },
@@ -157,7 +158,7 @@ export const devtools: DevtoolsSection[] = [
             check: [
               "報告者に Network タブを開いたまま再現してもらいましょう。画面が切り替わる操作なら、先に Keep log も付けてもらいましょう。",
               "Export HAR で一覧を書き出して送ってもらい、自分の Network タブに Import HAR で読み込みましょう。",
-              "HAR にはフォームで送った値やレスポンスの本文が残ります。ログインを済ませてから記録を始めてもらいましょう。",
+              "HAR にはフォームで送った値やレスポンスの本文が残ります。ログインを済ませてから記録を始めてもらいましょう。Chrome 130 以降の既定の書き出しは Cookie と `Authorization` ヘッダを除きますが、URL や本文に入ったトークンは残ります。",
             ],
             links: [{ label: "調査手順", to: "/tracks/troubleshoot/loop" }],
           },

@@ -67,7 +67,7 @@ export const cheatSheet: CheatSection[] = [
         title: "プロセス・スレッドの負荷",
         note: "アプリ全体が重いのか、特定のスレッド（処理）だけが重いのかを切り分けるときに使います。",
         rows: [
-          { cmd: "`ps -eo pid,ppid,%cpu,%mem,etime,cmd --sort=-%cpu | head`", env: "Linux", desc: "CPU 使用率が高いプロセスを上位から見る" },
+          { cmd: "`ps -eo pid,ppid,%cpu,%mem,etime,cmd --sort=-%cpu | head`", env: "Linux", desc: "CPU 使用率が高いプロセスを上位から見る。`%cpu` は起動からの平均なので、いま重いかは `top` で見る" },
           { cmd: "`top -H -p PID`", env: "Linux", desc: "そのプロセスの中で、どのスレッドが CPU を使っているかを見る" },
           { cmd: "`ps -o rss,vsz,cmd -p PID`", env: "Linux", desc: "OS から見た実メモリ使用量（RSS）と仮想メモリサイズ（VSZ）を見る" },
         ],
@@ -87,10 +87,11 @@ export const cheatSheet: CheatSection[] = [
       },
       {
         title: "ポート・ファイル・ディスク",
+        note: "`lsof` や `ss -p` は、root（または sudo）で実行しないと、ほかのユーザのプロセスの PID とプロセス名が出ません。",
         rows: [
           { cmd: "`lsof -i :ポート番号`", env: "Linux", desc: "そのポートを使っているプロセスを見る" },
           { cmd: "`ss -ltnp | grep ポート番号`", env: "Linux", desc: "同じことを `ss` で見る。`lsof` が無い環境向け" },
-          { cmd: "`ss -tnp | grep pid=PID`", env: "Linux", desc: "そのプロセスの TCP 接続を一覧する（相手の IP とポート、状態）。待ち受けは出ない。`CLOSE_WAIT` など、閉じかけも含む" },
+          { cmd: "`ss -tnp | grep pid=PID`", env: "Linux", desc: "そのプロセスの TCP 接続を一覧する（相手の IP とポート、状態）。待ち受けは出ない" },
           { cmd: "`lsof app.log`", env: "Linux", desc: "そのファイルを開いているプロセスを見る" },
           { cmd: "`ps -p PID -o pid,ppid,user,cmd`", env: "Linux", desc: "`lsof`/`ss` で見つけた PID が、実際にどの実行ユーザで何のコマンドとして動いているかを確認する" },
           { cmd: "`ps -p PID -o args=`", env: "Linux", desc: "起動コマンドをオプションごと出す。`-o args=` の `=` はヘッダを出さない指定。上の `cmd` は他の列と並ぶと途中で切れることがある" },
@@ -162,8 +163,8 @@ export const cheatSheet: CheatSection[] = [
           { cmd: "`git log -S\"getApproverId\" --oneline`", env: "Git", desc: "その文字列を追加・削除したコミットだけを探す（pickaxe）。メソッド名や設定キーの変更点を追うときに使う" },
           { cmd: "`git blame -L 40,60 RequestService.java`", env: "Git", desc: "40〜60 行目が、それぞれ最後にどのコミットで今の形になったかを見る" },
           { cmd: "`git show コミットハッシュ`", env: "Git", desc: "特定のコミットの変更内容だけを見る" },
-          { cmd: "`git diff HEAD~5 -- application.yml`", env: "Git", desc: "直近 5 コミットでの、その設定ファイルの差分だけを見る" },
-          { cmd: "`git log --since=\"2026-08-29\" --until=\"2026-08-30\" --author=\"yamada\"`", env: "Git", desc: "期間と作成者の両方で絞り込む" },
+          { cmd: "`git diff HEAD~5 HEAD -- application.yml`", env: "Git", desc: "直近 5 コミットでの、その設定ファイルの差分だけを見る。`HEAD` を省くと、まだコミットしていない変更も混ざる" },
+          { cmd: "`git log --since=\"2026-08-29 00:00\" --until=\"2026-08-30 00:00\" --author=\"yamada\"`", env: "Git", desc: "期間と作成者の両方で絞り込む。日付だけを書くと、時刻はコマンドを実行した時刻で補われるので、時刻まで書く" },
         ],
       },
       {
@@ -207,7 +208,7 @@ export const cheatSheet: CheatSection[] = [
           {
             cmd: "`svn log -r \"{2026-08-29}:{2026-08-30}\" --search yamada`",
             env: "SVN",
-            desc: "8 月 29 日の変更を、文字列で絞り込む。日付だけの指定はその日の 0 時を指すので、終わりを `{2026-08-30}` にすると、29 日の終わりまでが入る（30 日の日中は入らない）。始まりの `{2026-08-29}` も 0 時の時点のリビジョンを指すので、28 日以前に確定したリビジョンも 1 件入る。`--search` は変更者だけでなく、メッセージやファイルのパスにも一致する（SVN 1.8 以降）",
+            desc: "8 月 29 日の変更を、文字列で絞り込む。日付だけの指定はその日の 0 時の時点のリビジョンを指す。終わりを `{2026-08-30}` にすると 29 日の終わりまでが入る。始まりの `{2026-08-29}` が指す、28 日以前に確定したリビジョンも、検索に一致すれば入る。`--search` は変更者だけでなく、メッセージやファイルのパスにも一致する（SVN 1.8 以降）",
           },
         ],
       },
@@ -218,7 +219,7 @@ export const cheatSheet: CheatSection[] = [
           {
             cmd: "`svn update -r 1190`",
             env: "SVN",
-            desc: "未コミットの変更が無い作業コピーを、指定したリビジョンの状態にして、動作を確認する。未コミットの変更があると、その変更に過去のリビジョンが重ねられ、衝突することもある。範囲の真ん中のリビジョンを選んで繰り返し、終わったら `svn update` で最新に戻す",
+            desc: "作業コピーを指定したリビジョンの状態にして、動作を確認する。未コミットの変更があると衝突することがあるので、変更の無い作業コピーで行う。範囲の真ん中のリビジョンを選んで繰り返し、終わったら `svn update` で最新に戻す",
           },
         ],
       },
@@ -242,7 +243,7 @@ export const cheatSheet: CheatSection[] = [
         title: "実行計画とレコードの確認",
         rows: [
           { cmd: "`EXPLAIN SELECT * FROM テーブル名 WHERE カラム名 = 値;`", env: "MySQL", desc: "その SQL の実行計画（DB がどう読むか）を見る" },
-          { cmd: "`EXPLAIN ANALYZE SELECT * FROM テーブル名 WHERE カラム名 = 値;`", env: "MySQL", desc: "実行計画に、実際にかかった時間も添えて見る（MySQL 8.0.18 以降）" },
+          { cmd: "`EXPLAIN ANALYZE SELECT * FROM テーブル名 WHERE カラム名 = 値;`", env: "MySQL", desc: "実行計画に、実際にかかった時間も添えて見る（MySQL 8.0.18 以降）。SQL を実際に実行するので、重いクエリでは時間と DB の負荷がかかる" },
           { cmd: "`grep 'searchHistory' app.log`", env: "Linux", desc: "Mapper のメソッド名で絞ると、MyBatis の DEBUG ログの `Preparing`（SQL 文）・`Parameters`（バインド値）・`Total`（件数）が並ぶ。ロガー名のクラス名は短縮されることがある（例: `j.c.e.s.m.R.searchHistory`）ので、メソッド名だけで探す" },
           { cmd: "`SELECT created_at, updated_at FROM テーブル名 WHERE id = 値;`", env: "MySQL", desc: "レコードの更新日時を直接確認する" },
         ],
@@ -251,7 +252,7 @@ export const cheatSheet: CheatSection[] = [
         title: "詰まっている・待たされているとき",
         note: "「更新が返ってこない」「アプリの接続がなかなか空かない」というときに、DB 側から見る手段です。MyBatis のログとあわせて、どのクエリがどれだけ待っているかを見ましょう。",
         rows: [
-          { cmd: "`SHOW PROCESSLIST;`", env: "MySQL", desc: "今実行中のクエリと、その状態を一覧する。長時間残っているクエリやロック待ちが無いかを見る" },
+          { cmd: "`SHOW PROCESSLIST;`", env: "MySQL", desc: "今実行中のクエリと、その状態を一覧する。長時間残っているクエリやロック待ちが無いかを見る。`PROCESS` 権限が無いと、自分のユーザの分しか出ない" },
           { cmd: "`SELECT * FROM information_schema.INNODB_TRX;`", env: "MySQL", desc: "今実行中のトランザクションを一覧する（InnoDB）" },
           { cmd: "`SHOW ENGINE INNODB STATUS\\G`", env: "MySQL", desc: "直近のロック待ち・デッドロックの詳細を見る（InnoDB）。`\\G` は mysql クライアントでの縦表示指定" },
         ],
@@ -270,8 +271,8 @@ export const cheatSheet: CheatSection[] = [
           { cmd: "`ping ホスト名`", env: "Linux / Windows", desc: "ホストが応答するか（ICMP。HTTP とは別）" },
           { cmd: "`Test-NetConnection -ComputerName ホスト名 -Port ポート番号`", env: "Windows", desc: "そのポートで TCP 接続できるか" },
           { cmd: "`nc -zv ホスト名 ポート番号`", env: "Linux", desc: "同じ確認を `nc` で行う" },
-          { cmd: "`curl -I http://ホスト名:ポート番号/パス`", env: "Linux / Windows", desc: "HTTP でパスまで届くか。ヘッダだけを見る" },
-          { cmd: "`curl -vk https://ホスト名/パス`", env: "Linux / Windows", desc: "TLS のハンドシェイクまで含めて詳しく見る" },
+          { cmd: "`curl -I http://ホスト名:ポート番号/パス`", env: "Linux / Windows", desc: "HTTP でパスまで届くか。HEAD メソッドで送り、ステータスコードとヘッダだけを見る" },
+          { cmd: "`curl -v https://ホスト名/パス`", env: "Linux / Windows", desc: "TLS のハンドシェイクまで含めて詳しく見る。証明書の検証で失敗する場合も、ここで分かる" },
           { cmd: "`traceroute -T -p ポート番号 ホスト名`", env: "Linux", desc: "HTTP と同じ TCP で、途中どこまで届いているかを見る" },
           { cmd: "`nslookup ホスト名`", env: "Linux / Windows", desc: "名前解決できるか、どの IP を引いているかを見る" },
         ],
@@ -280,14 +281,14 @@ export const cheatSheet: CheatSection[] = [
         title: "応答内容・応答時間を掘る",
         note: "疎通はしているのに、内容がおかしい、または遅いときに使います。",
         rows: [
-          { cmd: "`curl -o /dev/null -s -w \"%{http_code} %{time_total}s\\n\" URL`", env: "Linux / Windows", desc: "本文は捨てて、ステータスコードと合計時間だけを簡潔に見る" },
+          { cmd: "`curl -o /dev/null -s -w \"%{http_code} %{time_total}s\\n\" URL`", env: "Linux / Windows", desc: "本文は捨てて、ステータスコードと合計時間だけを簡潔に見る。Windows では `/dev/null` の代わりに `NUL` を指定する" },
           { cmd: "`curl -s URL | jq .`", env: "Linux", desc: "JSON の応答を整形して見る（`jq` が入っている環境）" },
           { cmd: "`for i in 1 2 3 4 5; do curl -o /dev/null -s -w \"%{http_code} %{time_total}s\\n\" URL; done`", env: "Linux", desc: "同じ URL を複数回叩いて、応答のブレ（毎回同じか、時々遅い・失敗するか）を見る" },
         ],
       },
       {
         title: "待ち受けポート・経路・ファイアウォールを見る",
-        note: "TCP は通るのにこのホストだけ失敗する、経路の途中で止まっているといったときに、ホスト側の設定を見る手段です。",
+        note: "TCP は通るのにこのホストだけ失敗する、経路の途中で止まっているといったときに、ホスト側の設定を見る手段です。`ss -p` や `netstat -p` は、root（または sudo）で実行しないと、ほかのユーザのプロセスの PID とプロセス名が出ません。",
         rows: [
           { cmd: "`ip addr`", env: "Linux", desc: "自分のホストの NIC（ネットワークインタフェース）と、割り当てられている IP アドレスを見る" },
           { cmd: "`ifconfig`", env: "Linux", desc: "同じ確認を、より古い `ifconfig` で見る（`ip` コマンドが無い環境向け）" },
@@ -309,7 +310,7 @@ export const cheatSheet: CheatSection[] = [
           { cmd: "`tcpdump -i any port ポート番号`", env: "Linux", desc: "そのポートに実際にパケットが届いているかを見る。`ss`/`netstat` は待ち受けの有無までで、通信そのものは見えない" },
           { cmd: "`tcpdump -i any host ホスト名`", env: "Linux", desc: "特定の相手先とのやり取りだけに絞る。外部 API への疎通確認と組み合わせる" },
           { cmd: "`tcpdump -nn -i any -A port 80`", env: "Linux", desc: "HTTP（暗号化されていない通信）の中身を文字として表示する。HTTPS では中身までは読めない" },
-          { cmd: "`tcpdump -i any -w capture.pcap`", env: "Linux", desc: "その場で読まずファイルに書き出す。あとで自分の PC に持ち帰り、Wireshark で開いて詳しく見る" },
+          { cmd: "`tcpdump -i any -c 1000 -w capture.pcap port ポート番号`", env: "Linux", desc: "その場で読まずファイルに書き出す。あとで自分の PC に持ち帰り、Wireshark で開いて詳しく見る。`-c` で件数を限り、ディスクを使い過ぎないようにする。暗号化されていない通信では、パスワードや Cookie もファイルに残るので、扱いに注意する" },
         ],
       },
     ],
@@ -338,7 +339,7 @@ export const cheatSheet: CheatSection[] = [
         rows: [
           { cmd: "`jstat -gcutil PID 1000`", env: "JDK", desc: "1 秒おきに GC の状況を表示する。`FGC` は `Full GC` の回数、`FGCT` はその合計時間" },
           { cmd: "`jcmd PID GC.heap_info`", env: "JDK", desc: "今のヒープの使用状況を表示する" },
-          { cmd: "`jmap -dump:format=b,file=heap.hprof PID`", env: "JDK", desc: "ヒープの中身をファイルに書き出す（ヒープダンプ）" },
+          { cmd: "`jmap -dump:format=b,file=heap.hprof PID`", env: "JDK", desc: "ヒープの中身をファイルに書き出す（ヒープダンプ）。書き出しのあいだアプリは止まり、ファイルはヒープと同じくらいの大きさになる。個人情報やトークンも含むので、扱いに注意する" },
           { cmd: "`jinfo -flag MaxHeapSize PID`", env: "JDK", desc: "実際に使われている `-Xmx`（最大ヒープサイズ）の値を確認する" },
         ],
       },

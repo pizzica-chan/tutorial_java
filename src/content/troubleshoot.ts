@@ -82,7 +82,7 @@ export const troubleshootTrack: Track = {
           type: "callout",
           kind: "trap",
           title: "HAR にはパスワードが入ることがある",
-          text: "Chrome 130 以降は `Cookie`、`Set-Cookie`、`Authorization` のヘッダを除いて HAR を書き出します。除かれるのはこれらのヘッダだけで、フォームで送った値とレスポンスの本文は残ります。ログインの操作まで記録すると、パスワードも入ります。ログインを済ませてから記録を始めてもらいましょう。古い Chrome やほかのブラウザでは、Cookie も入ることがあります。HAR は調査する人だけが読める場所でやり取りしましょう。",
+          text: "Chrome 130 以降の既定の書き出しでは `Cookie`、`Set-Cookie`、`Authorization` のヘッダが除かれますが、フォームで送った値とレスポンスの本文は残ります。ログインの操作まで記録すると、パスワードも入ります。ログインを済ませてから記録を始めてもらいましょう。古い Chrome やほかのブラウザでは Cookie も入ることがあります。HAR は調査する人だけが読める場所でやり取りしましょう。",
         },
         {
           type: "h2",
@@ -146,7 +146,7 @@ export const troubleshootTrack: Track = {
             [
               "遅い",
               "Network タブの待ち時間。アプリに届いているなら、ログの時刻の空き",
-              "Network の待ち時間にはアプリの処理時間も含まれる。Network の待ちが長いのにログの時刻差が短ければアプリの前、ログの時刻差も長ければアプリの中を疑う",
+              "Network の待ちが長いのにログの時刻差が短ければアプリの前、ログの時刻差も長ければアプリの中を疑う",
             ],
             [
               "操作したのにアプリログが無い、待ち続ける",
@@ -305,7 +305,7 @@ Change: 2026-08-30 09:58:11.000000000 +0900`,
           type: "callout",
           kind: "trap",
           title: "更新日時カラムを信用する前に",
-          text: "更新日時カラムは、必ずしもすべての更新経路で書き換えられているとは限りません。一部の `UPDATE` 文だけがこのカラムを書き換えている、そもそもこのカラムが無いということもあります。実際にどの処理が書き換えているかは、Mapper の `UPDATE` 文を確認しましょう。",
+          text: "更新日時カラムを書き換えるのは、一部の `UPDATE` 文だけのこともあります。どの処理が書き換えているかは、Mapper の `UPDATE` 文を確認しましょう。",
         },
         { type: "quiz", id: "ts-recent-change" },
       ],
@@ -519,7 +519,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.Long.equals(Object)" be
           type: "callout",
           kind: "trap",
           title: "スレッド名は使い回される",
-          text: "Tomcat の exec-3 は、前のリクエストが終わったあと、別のリクエストに使われます。スレッド名だけで日付を問わず拾うと、別操作が混ざります。時刻の幅を付けましょう。逆に、時刻が近いだけでは別の利用者の操作と区別できません。userId や申請 ID などの識別子で、同じ操作かを確認しましょう。同じ利用者の次の操作が、別のスレッド名になることもあります。",
+          text: "Tomcat の exec-3 は、前のリクエストが終わったあと、別のリクエストに使われます。スレッド名だけで日付を問わず拾うと、別操作が混ざります。時刻の幅を付けましょう。逆に、時刻が近いだけでは別の利用者の操作と区別できません。userId や申請 ID などの識別子で、同じ操作かを確認しましょう。",
         },
         {
           type: "ul",
@@ -535,7 +535,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.Long.equals(Object)" be
         },
         {
           type: "p",
-          text: "ここからは MyBatis の DEBUG に限った話です。Mapper の DEBUG を出すと、実行された SQL が見えます。必要なときだけ DEBUG に変更し、終わったら戻しましょう。",
+          text: "MyBatis では、Mapper のログレベルを DEBUG に変更すると、実行された SQL が見えます。確認が終わったら戻しましょう。",
         },
         {
           type: "code",
@@ -1122,7 +1122,7 @@ public LocalDate dueDate(Long requestId, Long userId) {
           type: "callout",
           kind: "trap",
           title: "`ReentrantLock` の持ち主は `- locked` に出ない",
-          text: "`synchronized` ではなく、`ReentrantLock` などのロックを待っているスレッドは、`BLOCKED` ではなく `WAITING (parking)` になり、`- parking to wait for <0x...>` の行が出ます。このロックの持ち主は、`jstack PID` や `kill -3` の出力には出ません。`jstack -l PID` か `jcmd PID Thread.print -l` で取ると、各スレッドの `Locked ownable synchronizers` に、持っているロックのアドレスが出ます。デッドロックになっていれば、オプションを付けなくても「Found one Java-level deadlock」は出ます。",
+          text: "`synchronized` ではなく、`ReentrantLock` などのロックを待っているスレッドは、`BLOCKED` ではなく `WAITING (parking)` になり、`- parking to wait for <0x...>` の行が出ます。このロックの持ち主は、`jstack PID` や `kill -3` の出力には出ません。`jstack -l PID` か `jcmd PID Thread.print -l` で取ると、各スレッドの `Locked ownable synchronizers` に、持っているロックのアドレスが出ます。",
         },
         {
           type: "callout",
@@ -1611,7 +1611,7 @@ docker logs shinsei-hang`,
           type: "callout",
           kind: "note",
           title: "`No active profile set` と出ていたら",
-          text: "プロファイルの指定が、そのプロセスに渡っていません。起動引数や環境変数を渡したつもりでも、サービスやコンテナの設定を経由すると抜けることがあります。この行を見れば、指定がプロセスに渡っているかどうかが分かります。",
+          text: "プロファイルの指定が、そのプロセスに渡っていません。起動引数や環境変数を渡したつもりでも、サービスやコンテナの設定を経由すると抜けることがあります。",
         },
         {
           type: "p",
@@ -1656,7 +1656,7 @@ SPRING_DATASOURCE_URL=jdbc:mysql://10.0.2.31:3306/shinsei`,
         },
         {
           type: "p",
-          text: "ただし、アプリに入る前で待っていることもあります。Network タブの待ち時間と、サーバログの最初と最後の時刻を比べましょう。Network タブだけが長ければ、アプリの手前（待ち行列、LB、DNS）で時間を使っています。",
+          text: "ただし、アプリに入る前で待っていることもあります。Network タブの待ち時間と、サーバログの最初と最後の時刻を比べましょう。Network タブの待ち時間が長いのにログの時刻差が短ければ、アプリの手前（待ち行列、LB など）で時間を使っています。",
         },
         {
           type: "h2",
@@ -1870,7 +1870,7 @@ t_request  ALL   NULL           NULL  850234  Using where; Using filesort`,
         },
         {
           type: "p",
-          text: "この例では `rows` が約 85 万件なのに、最初に見たログの `Total` は 36 件です。`rows` は DB が読む見積もり、`Total` は SQL が返した件数です。36 件を返すために約 85 万件を読んでいて、その時間が `Parameters` から `Total` までの 5 秒に表れています。",
+          text: "この例では `rows` が約 85 万件なのに、最初に見たログの `Total` は 36 件です。`rows` は DB が読む見積もり、`Total` は SQL が返した件数です。`type` が `ALL` なので、36 件を返すために全件を読んでいて、その時間が `Parameters` から `Total` までの 5 秒に表れています。",
         },
         {
           type: "callout",
@@ -2083,7 +2083,7 @@ public String exportCsv(Long userId) {
           type: "callout",
           kind: "warn",
           title: "落ちたあと、プロセスが動いたまま応答しなくなることがある",
-          text: "この例では、`OutOfMemoryError` のあともコンテナは動いたままでしたが、ログイン画面も開かなくなりました。ログには接続を受け付ける Tomcat のスレッド（`http-nio-8080-Poller`）でも `OutOfMemoryError` が出ていました。メモリが足りない間は、リクエストと関係の無いスレッドも止まることがあります。`OutOfMemoryError` が出たら、ログとヒープダンプを残してから、アプリを再起動しましょう。`-XX:+ExitOnOutOfMemoryError` を付けて、`OutOfMemoryError` のときにプロセスを終了させる現場もあります。",
+          text: "この例では、`OutOfMemoryError` のあともコンテナは動いたままでしたが、ログイン画面も開かなくなりました。ログには接続を受け付ける Tomcat のスレッド（`http-nio-8080-Poller`）でも `OutOfMemoryError` が出ていました。メモリが足りない間は、リクエストと関係の無いスレッドも止まることがあります。`OutOfMemoryError` が出たら、ログとヒープダンプを残してから、アプリを再起動しましょう。",
         },
         {
           type: "h2",
@@ -2299,7 +2299,7 @@ public int remindAll(Long userId) {
           type: "callout",
           kind: "trap",
           title: "GC で閉じられることを当てにしない",
-          text: "`newSingleThreadExecutor()` のプールは、参照するものが無くなって GC で回収されると、JDK が `shutdown()` を呼んで閉じます（JDK 17 では `finalize()`、JDK 21 以降では `Cleaner` から）。この例のスレッドダンプに `pool-1` と `pool-2` が無いのも、GC で閉じられたためと考えられます。いつ GC が起きるかは決まっていないので、数えるたびに本数が変わることがあります。`newFixedThreadPool` で作ったプールは GC では閉じられず、`shutdown()` を呼ぶまでスレッドが残ります。どちらでも、使い終わったら `shutdown()` を呼びましょう。",
+          text: "`newSingleThreadExecutor()` のプールは、参照するものが無くなって GC で回収されると、JDK が `shutdown()` を呼んで閉じます。この例のスレッドダンプに `pool-1` と `pool-2` が無いのも、GC で閉じられたためと考えられます。いつ GC が起きるかは決まっていないので、数えるたびに本数が変わることがあります。`newFixedThreadPool` で作ったプールは GC では閉じられず、`shutdown()` を呼ぶまでスレッドが残ります。どちらでも、使い終わったら `shutdown()` を呼びましょう。",
         },
         {
           type: "p",
@@ -2388,7 +2388,7 @@ public int remindAll(Long userId) {
         },
         {
           type: "p",
-          text: "ここからは、申請くんを手元で動かして、3 つの例を試すための手順です。CSV 出力とまとめてリマインドは `investigation` プロファイルを指定して起動したときだけ有効です。",
+          text: "ここからは、申請くんを手元で動かして、3 つの例を試すための手順です。CSV 出力とまとめてリマインドは `investigation` プロファイルを指定して起動したときだけ有効です。このプロファイルは不具合を再現するための処理を含むので、手元の環境以外では有効にしないでください。",
         },
         {
           type: "p",
@@ -2417,7 +2417,7 @@ docker compose run --build --service-ports --name shinsei-oom -e SPRING_PROFILES
         },
         {
           type: "p",
-          text: "終わったら、`docker rm -f shinsei-oom` で止めましょう。ヒープダンプ（約 350MB）が `logs/java_pid1.hprof` に残るので、要らなければ消しましょう。足した申請は次のコマンドで消します。初期データの申請は ID 16 までです。",
+          text: "終わったら、`docker rm -f shinsei-oom` で止めましょう。ヒープダンプ（約 350MB）が `logs/java_pid1.hprof` に残るので、要らなければ消しましょう。足した申請は次のコマンドで消します。初期データの申請は ID 16 までなので、自分で登録した申請も消えます。",
         },
         {
           type: "code",
@@ -2540,7 +2540,7 @@ docker compose run --build --service-ports --name shinsei-threads -e SPRING_PROF
           type: "callout",
           kind: "trap",
           title: "`jstack` が入っていないコンテナもある",
-          text: "軽量化のため、コンテナは JRE だけ（JDK 抜き）で作られていることがあります。申請くんの Docker イメージ（`eclipse-temurin:17-jre`）もこの構成で、`jstack` はコンテナの中に入っていません。`command not found` になったら、Java プロセスへ `kill -3 PID` を送りましょう。スレッドダンプと同じ内容が標準出力に書き出されます。Docker なら `docker logs` で見られますが、これは JVM が直接書く出力なので、Logback などロギングフレームワークが書くログファイルには入りません。追加のツールが要らないので、JDK が無いコンテナでも使えます。",
+          text: "軽量化のため、コンテナは JRE だけ（JDK 抜き）で作られていることがあります。申請くんの Docker イメージ（`eclipse-temurin:17-jre`）もこの構成で、`jstack` はコンテナの中に入っていません。`command not found` になったら、Java プロセスへ `kill -3 PID` を送りましょう。スレッドダンプと同じ内容が標準出力に書き出されます。Docker なら `docker logs` で見られますが、これは JVM が直接書く出力なので、Logback などロギングフレームワークが書くログファイルには入りません。",
         },
         {
           type: "p",
@@ -2669,7 +2669,7 @@ public class NotificationClient {
         },
         {
           type: "p",
-          text: "ここからは、申請くんを手元で動かして、この例を試すための手順です。再現用の承認は、`investigation` プロファイルを指定して起動したときだけ有効です。通知 API の代わりに、接続を受け付けるだけで応答を返さないサーバ（Compose の `notify` サービス）も起動します。",
+          text: "ここからは、申請くんを手元で動かして、この例を試すための手順です。再現用の承認は、`investigation` プロファイルを指定して起動したときだけ有効です。手元の環境以外では有効にしないでください。通知 API の代わりに、接続を受け付けるだけで応答を返さないサーバ（Compose の `notify` サービス）も起動します。",
         },
         {
           type: "p",

@@ -317,7 +317,7 @@ public class LoginController {
   {
     path: "src/main/java/.../service/MailService.java",
     note: "メール送信",
-    why: "承認後の通知など、画面に出ない処理がここにあります。DB 更新は成功したのにメールが来ないときは、Service のログのあとにこのクラスの行があるかを確認しましょう。",
+    why: "承認後の通知など、画面に出ない処理がここにあります。DB 更新は成功したのにメールが来ないときは、このクラスの WARN が出ていないかを確認しましょう。このクラスがログを出すのは送信に失敗したときだけで、成功してもログは出ません。また、`log.warn` に例外 `e` を渡していないので、失敗の原因はログに残りません（シナリオ「承認は成功するのに、申請者への通知メールが届かない」）。",
     code: `@Slf4j
 @Service
 @RequiredArgsConstructor
@@ -500,8 +500,9 @@ CREATE TABLE IF NOT EXISTS t_request (
   {
     path: "src/main/resources/templates/login.html",
     note: "ログイン画面",
-    why: "form の action、CSRF 用 hidden、エラー表示の有無はここにあります。SecurityConfig の loginPage とセットで見ます。",
-    code: `<form th:action="@{/login}" method="post">
+    why: "form の action、CSRF 用 hidden、ログインに失敗したときのメッセージはここにあります。SecurityConfig の loginPage とセットで見ます。",
+    code: `<p class="flash error" th:if="\${param.error}">ユーザIDまたはパスワードが違います。</p>
+<form th:action="@{/login}" method="post">
   <input type="text" name="username" placeholder="ユーザID" />
   <input type="password" name="password" placeholder="パスワード" />
   <input type="hidden" th:name="\${_csrf.parameterName}" th:value="\${_csrf.token}" />
@@ -571,13 +572,20 @@ SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
   {
     path: "src/main/resources/logback-spring.xml",
     note: "Spring Boot 用。ログの出力先",
-    why: "ファイルに出すか、コンソールだけか、日付で分けるかといった設定がここに書かれていることが多いです。障害調査は、まずこの出力先を確認します。",
+    why: "ファイルに出すか、コンソールだけか、日付で分けるかといった設定がここに書かれていることが多いです。障害調査は、まずこの出力先を確認します。appender は `root` などから `appender-ref` で参照されて初めて使われます。`logs/` のような相対パスはアプリを起動したときの作業ディレクトリからの位置です。",
     code: `<appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
   <file>logs/shinsei.log</file>
   <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
     <fileNamePattern>logs/shinsei.%d{yyyy-MM-dd}.log</fileNamePattern>
   </rollingPolicy>
-</appender>`,
+  <!-- encoder（1 行の書式）は省略 -->
+</appender>
+<!-- CONSOLE の appender は省略 -->
+
+<root level="INFO">
+  <appender-ref ref="CONSOLE" />
+  <appender-ref ref="FILE" />
+</root>`,
   },
   {
     path: "src/test/java/.../ShinseiApplicationTests.java",
