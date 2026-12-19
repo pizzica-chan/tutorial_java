@@ -435,7 +435,7 @@ public class RegionInfo {
         },
         {
           type: "p",
-          text: "申請くんの一覧を例にすると、Service の `findMine` は Mapper を呼ぶだけで、ログインユーザに関係し、かつ未承認の申請だけに絞り込む処理は Mapper の SQL にあります。",
+          text: "申請くんの一覧を例にすると、Service の `findMine` は Mapper を呼ぶだけで、ログインユーザが申請者か承認者になっている未承認の申請だけに絞り込む処理は、Mapper の SQL にあります。",
         },
         { type: "diagram", name: "layers", caption: "探す順番。クラス名が違っても、受付 → ビジネスロジック → DB の流れは同じです。" },
         {
@@ -775,7 +775,7 @@ Parameter 0 of constructor in jp.co.example.shinsei.service.MailService required
         { type: "h2", text: "スレッド間で共有される値" },
         {
           type: "p",
-          text: "スレッドごとに、呼び出している Java メソッドの位置や、ローカル変数は分かれます。一方、同じプロセスの中のオブジェクトは、複数のスレッドから使われることがあります。ローカル変数が参照するオブジェクトも、共有されている場合があります。",
+          text: "スレッドごとに、呼び出している Java メソッドの位置や、ローカル変数は分かれます。一方、同じプロセスの中のオブジェクトは、複数のスレッドから使われることがあります。ローカル変数そのものはスレッドごとでも、その変数が参照するオブジェクトは、ほかのスレッドと同じものの場合があります。",
         },
         {
           type: "p",
@@ -851,7 +851,7 @@ Parameter 0 of constructor in jp.co.example.shinsei.service.MailService required
         },
         {
           type: "p",
-          text: "`@Transactional` は、そのメソッドの処理を 1 つのトランザクションにする印です。途中で例外が起きれば、ロールバックされます。ただし既定でロールバックされるのは `RuntimeException` や `Error` のような非検査例外だけです。検査例外は、`rollbackFor` を指定しない限りロールバックされません。",
+          text: "`@Transactional` は、そのメソッドの処理を 1 つのトランザクションにする印です。途中で `RuntimeException` や `Error` のような非検査例外が起き、メソッドの外へ投げられると、既定でロールバックされます。検査例外では `rollbackFor` を指定しない限りロールバックされません。",
         },
         {
           type: "p",
@@ -974,7 +974,7 @@ public void approve(Long requestId, Long approverId) {
         },
         {
           type: "p",
-          text: "MySQL で `SERIALIZABLE` まで上げれば、二重の承認は防げます。ただし、片方がデッドロックで失敗したり、ほかの処理の待ちが増えたりします。この隙を埋めるためだけに分離レベルを上げるより、次の 2 つの書き方で守ることが多いです。",
+          text: "MySQL で `SERIALIZABLE` まで上げれば、二重の承認は防げます。ただし、片方がデッドロックで失敗するので、その失敗をエラーとして返すか、やり直す処理が要ります。ほかの処理の待ちも増えます。この隙を埋めるためだけに分離レベルを上げるより、次の 2 つの書き方で守ることが多いです。",
         },
         {
           type: "h2",
@@ -1751,7 +1751,7 @@ public void addInterceptors(InterceptorRegistry registry) {
         },
         {
           type: "p",
-          text: "Service のメソッドを直接呼んでいるように見えても、実行時はプロキシが先に動きます。スタックトレースに出る `$Proxy` や CGLIB は、この経由を通った跡です。",
+          text: "Spring は `@Transactional` などが付いた Bean を、プロキシ（本体の手前に立つ中継のオブジェクト）で包みます。ほかのクラスに注入されるのはこのプロキシで、呼ばれるとトランザクションの開始などを済ませてから、本体の Java メソッドを呼びます。Service のメソッドを直接呼んでいるように見えても、実行時はプロキシが先に動きます。スタックトレースに出る `$Proxy` や CGLIB は、この経由を通った跡です。",
         },
         {
           type: "ul",

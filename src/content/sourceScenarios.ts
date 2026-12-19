@@ -296,11 +296,11 @@ public void saveBatch(Long userId, Long approverId, List<String> titles) {
       },
       {
         type: "p",
-        text: "Controller が呼ぶのは、アノテーションの無い `submitBatch` です。そこから `saveBatch` を同じインスタンス内で呼んでいます。Spring の通常のプロキシ方式では、`@Transactional` の付いた Java メソッドを Bean の外から呼んだときに、プロキシがトランザクションを開始します。この内部呼び出しはプロキシを通らず、`saveBatch` のアノテーションによるトランザクションは開始されません。",
+        text: "Controller が呼ぶのは、アノテーションの無い `submitBatch` です。そこから `saveBatch` を同じインスタンス内で呼んでいます。Spring の通常のプロキシ方式では、Controller に注入されるのは `RequestService` 本体ではなくそれを包んだプロキシです。`@Transactional` の付いた Java メソッドを Bean の外から呼ぶと、プロキシがトランザクションを開始してから本体を呼びます。この内部呼び出しはプロキシを通らず、`saveBatch` のアノテーションによるトランザクションは開始されません。",
       },
       {
         type: "p",
-        text: "`RequestService.create` にもトランザクションの指定はありません。この構成では最初の INSERT が確定し、次の件名で例外になっても、まとめて取り消すトランザクションがありません。これが一部だけ残った原因です。",
+        text: "`RequestService.create` にもトランザクションの指定はありません。トランザクションが無いと、SQL は 1 文ごとに確定します（自動コミット）。そのため最初の INSERT はその時点で確定し、次の件名で例外になっても、まとめて取り消すトランザクションがありません。これが一部だけ残った原因です。",
       },
       {
         type: "callout",
@@ -469,7 +469,7 @@ j.c.e.s.mapper.UserMapper.findById : ==> Parameters: 7(Long)
         type: "callout",
         kind: "note",
         title: "Mapper の呼び出し回数と SQL の実行回数は同じとは限らない",
-        text: "取得結果を再利用するキャッシュがあれば、Mapper を呼んでも SQL は実行されないことがあります。MyBatis にも同じ SqlSession（DB 操作をまとめるオブジェクト）内で結果を再利用する仕組みがあります。この処理にはトランザクションが無いので、ループの 1 回ごとに SqlSession が変わり、結果は再利用されません。実際の SQL の回数は、呼び出し元だけでなく `Preparing` のログでも確認しましょう。",
+        text: "取得結果を再利用するキャッシュがあれば、Mapper を呼んでも SQL は実行されないことがあります。MyBatis にも同じ SqlSession（DB 操作をまとめるオブジェクト）内で結果を再利用する仕組みがあります。Spring から MyBatis を使うとき、トランザクションの外では Mapper を呼ぶたびに新しい SqlSession が作られ、呼び出しが終わると閉じられます。この処理にはトランザクションが無いので、ループで同じ SQL を呼んでも、前の結果は再利用されません。実際の SQL の回数は、呼び出し元だけでなく `Preparing` のログでも確認しましょう。",
       },
       {
         type: "h3",

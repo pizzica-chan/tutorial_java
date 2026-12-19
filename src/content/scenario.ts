@@ -104,7 +104,7 @@ export const scenarioTrack: Track = {
         },
         {
           type: "p",
-          text: "開いた `list.js` を、承認ボタンを押したときの流れに沿って読むと次のとおりです。",
+          text: "この `submit` のハンドラは `id=\"csrfToken\"` の要素から CSRF トークンを読み、フォームの `_csrf` に入れ直してから送信する作りです。開いた `list.js` を、承認ボタンを押したときの流れに沿って読むと次のとおりです。",
         },
         {
           type: "ul",
@@ -541,7 +541,7 @@ document.querySelectorAll("form.js-approve-confirm").forEach((form) => {
         },
         {
           type: "p",
-          text: "承認の処理自体が、この二重送信に耐えられるかを見ます。詳細画面の Controller にも、承認前に同じ `status` の判定があります（シナリオ「この申請は承認できません」で見た分岐です）。ただし、2 回目が届いた `04:12:05.020` の時点では、1 回目のトランザクションはまだ確定していません。2 回目は確定前の `PENDING` を読むので、判定を通過してしまいます。",
+          text: "承認の処理自体が、この二重送信に耐えられるかを見ます。詳細画面の Controller にも、承認前に同じ `status` の判定があります（シナリオ「この申請は承認できません」で見た分岐です）。ただし、2 回目が届いた `04:12:05.020` の時点では、1 回目のトランザクションはまだ確定していません。2 回目には 1 回目の未確定の更新が見えず、確定済みの古い値の `PENDING` を読むので、判定を通過してしまいます。",
         },
         {
           type: "code",
@@ -620,7 +620,7 @@ mailService.notifyApplicant(request);`,
             "アプリのログで、同じ申請への `approve` 処理が、別スレッドで約 2 秒の間隔で 2 回実行されていることを確認",
             "承認フォームに付いた `js-approve-confirm` から `app.js` を辿り、確認ダイアログは二重送信を防ぐ仕組みではないことを確認",
             "`RequestService.approve` が `status` を読んでから判定しており、`update` の SQL に `status` の条件が無いことを確認",
-            "1 回目はトランザクションの中のメール送信で確定が約 3 秒遅れ、そのあいだに届いた 2 回目が確定前の `PENDING` を読んだと分かる",
+            "1 回目はトランザクションの中のメール送信で確定が約 3 秒遅れ、そのあいだに届いた 2 回目が確定済みの古い `PENDING` を読んだと分かる",
             "二重送信と、`update` に更新前提の `status` 条件が無いことから、同じ申請で承認処理とメール送信が 2 回走ったと特定",
           ],
         },
@@ -1177,7 +1177,7 @@ public String history(
         },
         {
           type: "p",
-          text: "フォームの `name` は `status`、サーバ側の識別子は `requestStatus` です。名前が違うので値は渡らず、SQL の条件に `status` が入りません。件名の `name` は `title` で、`@RequestParam` の `title` と一致しているので、件名の「申請」は SQL の条件に入っています。",
+          text: "フォームの `name` は `status`、サーバ側の識別子は `requestStatus` です。リクエストには `status=APPROVED` が載っていますが、Spring が `@RequestParam` の引数に入れるのは、名前が一致したパラメータだけです。名前が違うので値は渡らず、SQL の条件に `status` が入りません。件名の `name` は `title` で、`@RequestParam` の `title` と一致しているので、件名の「申請」は SQL の条件に入っています。",
         },
         {
           type: "h2",
@@ -1329,7 +1329,7 @@ GET /shinsei/requests/history                   200`,
         },
         {
           type: "p",
-          text: "ここで読んでいるキーは `historyCondition` です。",
+          text: "ここで読んでいるキーは `historyCondition` です。戻り先のクエリ名が `requestStatus` なのは、`history` の `@RequestParam` に合わせているためです。フォームの `name`（`status`）とのずれは、シナリオ「申請履歴検索の結果が不正」で扱った別の不具合です。",
         },
         {
           type: "h3",
@@ -1461,7 +1461,7 @@ private LocalDateTime approvedAt;`,
         },
         {
           type: "p",
-          text: "フィールドはあるのに値が入らないので、次は SQL 側を疑います。まず DB に、承認済みのレコードの `updated_at` があるかを直接確認しましょう。",
+          text: "申請くんの `t_request` には承認日時のカラムが無く、承認の UPDATE で `updated_at` に時刻が入ります。「承認日時」の列はこの `updated_at` を出す作りです。フィールドはあるのに値が入らないので、次は SQL 側を疑います。まず DB に、承認済みのレコードの `updated_at` があるかを直接確認しましょう。",
         },
         {
           type: "code",
@@ -1512,7 +1512,7 @@ private LocalDateTime approvedAt;`,
         },
         {
           type: "p",
-          text: "`r.updated_at` にはエイリアスが付いていません。`application.yml` の `map-underscore-to-camel-case: true` により、`updated_at` はカラム名から自動で `updatedAt` というフィールド名に変換されます。しかし `RequestEntity` にあるのは `approvedAt` です。この自動変換の仕組みは「mapper.xml の読み方」で扱っています。",
+          text: "`r.updated_at` にはエイリアスが付いていません。`application.yml` の `map-underscore-to-camel-case: true` により、`updated_at` は `updatedAt` という名前のフィールドに対応付けられます。しかし `RequestEntity` にあるのは `approvedAt` です。この自動変換の仕組みは「mapper.xml の読み方」で扱っています。",
           link: {
             label: "mapper.xml の読み方",
             to: "/tracks/java-map/mapper-xml",
@@ -1669,7 +1669,7 @@ v      eq_ref PRIMARY       PRIMARY  1    Using where`,
         },
         {
           type: "p",
-          text: "ログの `Total: 1204` は SQL が返した件数です。`type` が `ALL` なので、`rows` の約 85 万件に近い件数を実際に読んでから、1204 件に絞っています。",
+          text: "ログの `Total: 1204` は SQL が返した件数です。`type` が `ALL` なので、テーブルの全レコードを読んでから、1204 件に絞っています。`rows` は見積もりですが、全件の数に近い値（約 85 万件）になります。",
         },
         {
           type: "p",
@@ -1868,7 +1868,7 @@ Content-Type: text/html;charset=UTF-8`,
         },
         {
           type: "p",
-          text: "社内端末からは 8080 に届かない一方、サーバ上では待ち受けと応答が確認できました。アプリ停止ではなく、社内ネットワークからサーバの 8080 への経路が閉じられています。",
+          text: "社内端末からは 8080 に届かない一方、サーバ上では待ち受けと応答が確認できました。アプリは動いています。社内端末からサーバの 8080 までのあいだで、通信が遮断されています。止めているのがネットワークのファイアウォールか、サーバ自身のファイアウォールかは、ネットワークやサーバの担当者に確認しましょう。",
         },
         {
           type: "h2",
@@ -2049,7 +2049,7 @@ traceroute to stg-db.example.internal (10.30.40.50), 30 hops max, 60 byte packet
             "操作時刻のログで、コネクションプールから接続を借りられなかったことを示す `CannotGetJdbcConnectionException` と、接続の検証に失敗した WARN を確認",
             "`application-stg.yml` の接続先（ホスト・ポート）に誤りが無いことを確認",
             "`nc -zv` で、3306 番ポートへの TCP 接続がタイムアウトすることを確認",
-            "`traceroute -T -p 3306` を実行し、ファイアウォールの手前で止まっていることを確認",
+            "`traceroute -T -p 3306` を実行し、2 ホップ目のファイアウォールより先で応答が途切れることを確認",
             "ネットワーク担当者に確認し、ファイアウォールのルール不足が原因と特定",
           ],
         },
@@ -3512,7 +3512,7 @@ public class SlackNotificationService {
     try {
       restTemplate.postForEntity(webhookUrl, Map.of("text", request.getTitle() + " が承認されました"), String.class);
     } catch (Exception e) {
-      log.warn("Slack 通知に失敗しました requestId={}", request.getId());
+      log.warn("Slack 通知に失敗しました requestId={}", request.getId(), e);
     }
   }
 }`,

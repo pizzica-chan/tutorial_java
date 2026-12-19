@@ -77,7 +77,7 @@ export const serverNetworkTrack: Track = {
           rows: [
             ["1: Tomcat などを内蔵する","手前の HTTP サーバが無いので、手前と後ろでパスがずれることはありません。コンテキストパスは `server.servlet.context-path` で決まります。"],
             ["2: 外部の Tomcat などに WAR を載せる","手前の HTTP サーバが無いので、手前と後ろでパスがずれることはありません。ただし、コンテキストパスは WAR のファイル名や Tomcat の設定で決まり、`server.servlet.context-path` は使われません。`shinsei.war` なら `/shinsei` です。"],
-            ["3: 手前に Apache / nginx を置く","静的ファイルの 404 は、手前のパス設定のことがあります。コンテキストパスが、手前と後ろの両方に付いていることもあります。"],
+            ["3: 手前に Apache / nginx を置く","静的ファイルの 404 は、手前のパス設定のことがあります。手前の転送先にもコンテキストパスを書くと、`/shinsei/shinsei/requests` のように二重に付いて 404 になることがあります。"],
           ],
         },
         {
@@ -443,7 +443,7 @@ root@1a2b3c4d5e6f:/app# exit`,
         },
         {
           type: "p",
-          text: "設定ファイルを変更する前に、`docker inspect コンテナ名` の `Mounts` を確認しましょう。ファイルがマウント先にある場合は、ボリュームやホスト OS に変更が保存されます。マウント先に無ければ、変更はそのコンテナ内だけに残ります。",
+          text: "設定ファイルを変更する前に、`docker inspect コンテナ名` の `Mounts` を確認しましょう。設定ファイルのパスがどれかの `Destination`（コンテナ内のマウント先）の下にあれば、変更はボリュームやホスト OS（`Source`）に保存されます。どの `Destination` の下にも無ければ、変更はそのコンテナ内だけに残ります。",
         },
         {
           type: "p",
@@ -716,7 +716,7 @@ appuser   1842  java -jar shinsei-kun.jar`,
         },
         {
           type: "p",
-          text: "失敗すれば、原因は `appuser` 側の権限です。",
+          text: "`Permission denied` で失敗すれば、`appuser` にそのディレクトリへ書き込む権限がありません。",
         },
         {
           type: "h3",
@@ -1026,7 +1026,7 @@ java    1842 appuser   8w   REG    8,1    48213 123457 app.log`,
         },
         {
           type: "p",
-          text: "3 行とも同じ接続元 IP・同じ時刻です。`/shinsei/css/app.css` への GET だけ 404 で、`/shinsei/requests` と `/shinsei/js/app.js` は 200 です。動的処理は Java に届いており、CSS だけ手前の設定がずれていると切り分けられます。出力先と書式は環境次第です。",
+          text: "3 行とも同じ接続元 IP・同じ時刻です。`/shinsei/css/app.css` への GET だけ 404 で、`/shinsei/requests` と `/shinsei/js/app.js` は 200 です。`/shinsei/requests` が 200 なので、動的処理は Java まで届いています。CSS を nginx が返す構成なら、nginx の `location` や `alias` のずれを疑いましょう。CSS も Java へ転送している構成なら、404 を返したのは Java です。出力先と書式は環境次第です。",
         },
         {
           type: "table",
@@ -1279,7 +1279,7 @@ nc: connect to intranet.example.co.jp (10.20.30.40) port 8080 (tcp) failed: Conn
         {
           type: "ul",
           items: [
-            "TCP 接続成功 … そのポートで何かが待ち受けている。アプリ未起動ならすぐ切れることもある",
+            "TCP 接続成功 … そのポートで何かが待ち受けている。待ち受けているのがアプリとは限らない（手前のプロキシや別のプロセスのこともある）",
             "接続拒否（connection refused）… 多くは、ホストまで届いたが、そのポートで待ち受けが無い状態。FW が拒否を返す設定でも同じ表示になる",
             "タイムアウト … FW、ルータ、セキュリティグループ、経路のどこかで止まっていることが多い",
           ],
@@ -1325,7 +1325,7 @@ Content-Language: en`,
         },
         {
           type: "p",
-          text: "レスポンスの 1 行目のステータスコードで、HTTP まで届いたかが分かります。申請くんでは、ログインしていないとき、ブラウザで開くと 302 でログイン画面へ転送されます。curl は HTML を求める `Accept` ヘッダを付けずに送るので、同じ URL でも 401 が返ります。302 と 401 のどちらが返っても、アプリまでは届いています。",
+          text: "レスポンスの 1 行目のステータスコードで、HTTP まで届いたかが分かります。申請くんでは、ログインしていないとき、ブラウザで開くと 302 でログイン画面へ転送されます。curl は既定で `Accept: */*`（形式を問わない）を送り、HTML を名指しで求めないので、同じ URL でも 401 が返ります。302 と 401 のどちらが返っても、アプリまでは届いています。",
         },
         {
           type: "ul",
