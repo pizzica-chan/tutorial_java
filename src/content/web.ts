@@ -1495,10 +1495,6 @@ function RequestList() {
           ],
         },
         {
-          type: "p",
-          text: "代わりに、有効期限の前にトークンを無効にするには、別の仕組みが要ります。",
-        },
-        {
           type: "h2",
           text: "JWT の仕組み",
         },
@@ -1562,7 +1558,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3Iiwicm9sZ
         },
         {
           type: "p",
-          text: "Bearer は「持っている人」という意味です。トークンを持っていれば、その利用者として扱う方式を表します。Network タブでは、行を選んで Headers 欄の Request Headers を確認しましょう。",
+          text: "`Authorization` ヘッダの値は方式の名前 `Bearer` と、そのあとに続くトークンでできています。Bearer は「持参人」という意味です。サーバはトークンに書かれた利用者からのリクエストとして処理します。送ってきたのが誰かは確かめないので、たとえば山田さんのトークンをほかの人が付けて送っても、山田さんのリクエストとして扱われます。",
+        },
+        {
+          type: "p",
+          text: "Network タブでは行を選んで Headers 欄の Request Headers を開き、`Authorization` ヘッダを確認しましょう。",
         },
         {
           type: "code",
@@ -1583,7 +1583,7 @@ fetch("/api/requests", {
         },
         {
           type: "p",
-          text: "トークンをどこに保存するかは、アプリによって違います。この例では localStorage から読んでいます。どこに置くのが安全かは意見が分かれますが、調査では保存場所より先に、リクエストにトークンが付いているかを確認しましょう。",
+          text: "トークンをどこに保存するかは、アプリによって違います。この例では `localStorage` から読んでいます。どこに置くのが安全かは意見が分かれますが、調査では保存場所より先に、リクエストにトークンが付いているかを確認しましょう。",
         },
         {
           type: "p",
@@ -1646,7 +1646,7 @@ console.log(claims, new Date(claims.exp * 1000));`,
           type: "callout",
           kind: "warn",
           title: "トークンはパスワードと同じように扱う",
-          text: "有効期限内のトークンがあれば、誰でもその利用者として Web API を呼べます。中身を確かめるときは、JWT を読める外部のサイトへ貼り付けず、手元の Console で読みましょう。チケットやチャットに通信を貼るときも、トークンの値は伏せましょう。",
+          text: "中身を確かめるときは、JWT を読める外部のサイトへ貼り付けず、手元の Console で読みましょう。チケットやチャットに通信を貼るときも、トークンの値は伏せましょう。",
         },
         {
           type: "h2",
