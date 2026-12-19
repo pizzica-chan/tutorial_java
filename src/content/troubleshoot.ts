@@ -535,7 +535,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.Long.equals(Object)" be
         },
         {
           type: "p",
-          text: "MyBatis では、Mapper のログを DEBUG に変更すると、実行された SQL が見えます。確認が終わったら戻しましょう。",
+          text: "MyBatis では、Mapper のログレベルを DEBUG に変更すると、実行された SQL が見えます。確認が終わったら戻しましょう。",
         },
         {
           type: "code",

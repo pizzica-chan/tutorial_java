@@ -270,7 +270,7 @@ export const cheatSheet: CheatSection[] = [
           { cmd: "`ping ホスト名`", env: "Linux / Windows", desc: "ホストが応答するか（ICMP。HTTP とは別）" },
           { cmd: "`Test-NetConnection -ComputerName ホスト名 -Port ポート番号`", env: "Windows", desc: "そのポートで TCP 接続できるか" },
           { cmd: "`nc -zv ホスト名 ポート番号`", env: "Linux", desc: "同じ確認を `nc` で行う" },
-          { cmd: "`curl -I http://ホスト名:ポート番号/パス`", env: "Linux / Windows", desc: "HTTP でパスまで届くか。ヘッダだけを見る" },
+          { cmd: "`curl -I http://ホスト名:ポート番号/パス`", env: "Linux / Windows", desc: "HTTP でパスまで届くか。HEAD メソッドで送り、ステータスコードとヘッダだけを見る" },
           { cmd: "`curl -v https://ホスト名/パス`", env: "Linux / Windows", desc: "TLS のハンドシェイクまで含めて詳しく見る。証明書の検証で失敗する場合も、ここで分かる" },
           { cmd: "`traceroute -T -p ポート番号 ホスト名`", env: "Linux", desc: "HTTP と同じ TCP で、途中どこまで届いているかを見る" },
           { cmd: "`nslookup ホスト名`", env: "Linux / Windows", desc: "名前解決できるか、どの IP を引いているかを見る" },

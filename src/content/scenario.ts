@@ -3506,6 +3506,7 @@ public class SlackNotificationService {
   @Value("\${app.slack.webhook-url}")
   private String webhookUrl;
 
+  // 実際には、接続と読み取りのタイムアウトを設定した RestTemplate を使う（設定は省略）
   private final RestTemplate restTemplate = new RestTemplate();
 
   public void notifyApproved(RequestEntity request) {
