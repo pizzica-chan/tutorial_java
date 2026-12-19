@@ -87,10 +87,11 @@ export const cheatSheet: CheatSection[] = [
       },
       {
         title: "ポート・ファイル・ディスク",
+        note: "`lsof` や `ss -p` は、root（または sudo）で実行しないと、ほかのユーザのプロセスの PID とプロセス名が出ません。",
         rows: [
           { cmd: "`lsof -i :ポート番号`", env: "Linux", desc: "そのポートを使っているプロセスを見る" },
           { cmd: "`ss -ltnp | grep ポート番号`", env: "Linux", desc: "同じことを `ss` で見る。`lsof` が無い環境向け" },
-          { cmd: "`ss -tnp | grep pid=PID`", env: "Linux", desc: "そのプロセスの TCP 接続を一覧する（相手の IP とポート、状態）。待ち受けは出ない。root でないと、自分のユーザのプロセスしか `pid=` が出ない" },
+          { cmd: "`ss -tnp | grep pid=PID`", env: "Linux", desc: "そのプロセスの TCP 接続を一覧する（相手の IP とポート、状態）。待ち受けは出ない" },
           { cmd: "`lsof app.log`", env: "Linux", desc: "そのファイルを開いているプロセスを見る" },
           { cmd: "`ps -p PID -o pid,ppid,user,cmd`", env: "Linux", desc: "`lsof`/`ss` で見つけた PID が、実際にどの実行ユーザで何のコマンドとして動いているかを確認する" },
           { cmd: "`ps -p PID -o args=`", env: "Linux", desc: "起動コマンドをオプションごと出す。`-o args=` の `=` はヘッダを出さない指定。上の `cmd` は他の列と並ぶと途中で切れることがある" },
@@ -207,7 +208,7 @@ export const cheatSheet: CheatSection[] = [
           {
             cmd: "`svn log -r \"{2026-08-29}:{2026-08-30}\" --search yamada`",
             env: "SVN",
-            desc: "8 月 29 日の変更を、文字列で絞り込む。日付だけの指定はその日の 0 時の時点のリビジョンを指す。終わりを `{2026-08-30}` にすると 29 日の終わりまでが入る。始まりの `{2026-08-29}` が指す、28 日以前に確定したリビジョンも 1 件入る。`--search` は変更者だけでなく、メッセージやファイルのパスにも一致する（SVN 1.8 以降）",
+            desc: "8 月 29 日の変更を、文字列で絞り込む。日付だけの指定はその日の 0 時の時点のリビジョンを指す。終わりを `{2026-08-30}` にすると 29 日の終わりまでが入る。始まりの `{2026-08-29}` が指す、28 日以前に確定したリビジョンも、検索に一致すれば入る。`--search` は変更者だけでなく、メッセージやファイルのパスにも一致する（SVN 1.8 以降）",
           },
         ],
       },
@@ -287,12 +288,12 @@ export const cheatSheet: CheatSection[] = [
       },
       {
         title: "待ち受けポート・経路・ファイアウォールを見る",
-        note: "TCP は通るのにこのホストだけ失敗する、経路の途中で止まっているといったときに、ホスト側の設定を見る手段です。",
+        note: "TCP は通るのにこのホストだけ失敗する、経路の途中で止まっているといったときに、ホスト側の設定を見る手段です。`ss -p` や `netstat -p` は、root（または sudo）で実行しないと、ほかのユーザのプロセスの PID とプロセス名が出ません。",
         rows: [
           { cmd: "`ip addr`", env: "Linux", desc: "自分のホストの NIC（ネットワークインタフェース）と、割り当てられている IP アドレスを見る" },
           { cmd: "`ifconfig`", env: "Linux", desc: "同じ確認を、より古い `ifconfig` で見る（`ip` コマンドが無い環境向け）" },
           { cmd: "`ipconfig /all`", env: "Windows", desc: "NIC と IP アドレス、デフォルトゲートウェイ、DNS サーバをまとめて見る" },
-          { cmd: "`ss -tnlp`", env: "Linux", desc: "このホストで今 `LISTEN` しているポートと、それを持つプロセスを一覧する。root でないと、自分のユーザのプロセスしかプロセス名が出ない" },
+          { cmd: "`ss -tnlp`", env: "Linux", desc: "このホストで今 `LISTEN` しているポートと、それを持つプロセスを一覧する" },
           { cmd: "`netstat -tnlp`", env: "Linux", desc: "同じことを、より古い `netstat` で見る（`ss` が無い環境向け）" },
           { cmd: "`ip route`", env: "Linux", desc: "ルーティングテーブルを見る。宛先ごとに、どのゲートウェイ・インタフェースへ出ていくかが分かる" },
           { cmd: "`route -n`", env: "Linux", desc: "同じルーティングテーブルを、より古い `route` コマンドで見る" },

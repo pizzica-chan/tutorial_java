@@ -204,7 +204,7 @@ export const quizzes = {
     ],
     answer: 1,
     explanation:
-      "既定の `REPEATABLE READ` では、普通の SELECT はレコードをロックしません。2 つのリクエストは、それぞれ自分が読んだ時点では本当に PENDING なので、両方が判定を通ります。あとから来た側の UPDATE は、先に来た側がまだ確定していなければ確定を待ちますが、WHERE に状態の条件が無いので、待ったあとにそのまま更新します。UPDATE の WHERE に状態の条件を含めて更新件数で判定する（楽観ロックの考え方）か、SELECT ... FOR UPDATE で先にレコードをロックする（悲観ロック）のが、よくある対処です。",
+      "既定の `REPEATABLE READ` では、普通の SELECT はレコードをロックしません。2 つのリクエストは、それぞれ自分が読んだ時点では本当に PENDING なので、両方が判定を通ります。先に UPDATE した側がレコードのロックを取り、もう一方の UPDATE はその確定を待ちますが、WHERE に状態の条件が無いので、待ったあとにそのまま更新します。UPDATE の WHERE に状態の条件を含めて更新件数で判定する（楽観ロックの考え方）か、SELECT ... FOR UPDATE で先にレコードをロックする（悲観ロック）のが、よくある対処です。",
   },
   "java-template": {
     id: "java-template",

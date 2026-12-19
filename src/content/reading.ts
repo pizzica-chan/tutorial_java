@@ -1498,7 +1498,7 @@ if (!"PENDING".equals(request.getStatus())) {
         },
         {
           type: "p",
-          text: "申請くんのように `<script>` で読み込んだ JavaScript は、同じページの中で名前を共有します。`function` で定義した名前は、別のファイルからも呼べます。",
+          text: "申請くんのように `<script>` で読み込んだ JavaScript は、同じページの中で名前を共有します。`function` で定義した名前は、別のファイルからも呼べます。`<script type=\"module\">` で読み込んだファイルの間では、名前は共有されません。",
         },
         {
           type: "p",

@@ -56,7 +56,7 @@ export const troubleshootMap: ObservableGroup[] = [
         cause: ["クライアント", "サーバ"],
         causeNote: "fetch で呼んでいる API の URL が、意図どおりかどうかで分かれます",
         check: "Console のメッセージで、fetch で呼んでいる API の URL と、画面のオリジン（`from origin` のあと）を確認しましょう。",
-        tells: "API の URL が意図と違うオリジン（http と https、ポートの違いなど）を指しているなら、フロント側の設定の誤りです。意図どおりなら、API の応答がその画面のオリジンを許可していません。直すのは API 側の応答ヘッダです。プリフライト（OPTIONS）で許可されなかったときは、本来のリクエストは送られず、API のアクセスログに残るのは OPTIONS だけです。",
+        tells: "API の URL が意図と違うオリジン（http と https、ポートの違いなど）を指しているなら、フロント側の設定の誤りです。意図どおりなら、API の応答がその画面のオリジンを許可していません。直すのは API 側の応答ヘッダです。プリフライト（OPTIONS）が必要なリクエストで許可されなかったときは、本来のリクエストは送られず、API のアクセスログに残るのは OPTIONS だけです。プリフライトの無い GET などは API まで届いてログに残り、応答を JavaScript が読めないだけです。",
         links: [
           { label: "Web API から JSON を受け取る", to: "/tracks/web/api-json" },
           { label: "どこまで届いたか", to: "/tracks/troubleshoot/divide" },
@@ -195,7 +195,7 @@ export const troubleshootMap: ObservableGroup[] = [
         cause: ["ネットワーク", "サーバ"],
         causeNote: "アプリのログに操作した時刻の行があるかどうかで分かれます",
         check: "アプリのログに、操作した時刻の行があるかを確認しましょう。",
-        tells: "行が無ければ、まだアプリに届いていません。見ているログが違う、別インスタンスで動いている、手前の HTTP サーバで止まっている、なども疑わしいです。Controller の中はまだ関係ありません。",
+        tells: "行が無ければ、アプリに届いていないか、届いても処理が始まっていません（スレッドが足りない、GC で止まっているなど）。見ているログが違う、別インスタンスで動いている、手前の HTTP サーバで止まっている、なども疑わしいです。",
         links: [
           { label: "アプリログの場所と読み方", to: "/tracks/troubleshoot/logs" },
           { label: "ネットワークの疎通確認", to: "/tracks/server-network/net-check" },
@@ -294,7 +294,7 @@ export const troubleshootMap: ObservableGroup[] = [
         keywords: ["更新されない", "反映されない", "保存されない", "ロールバック", "コミットされていない"],
         cause: ["サーバ"],
         check: "アプリのログで、その操作の UPDATE とバインドした値を確認しましょう。そのあと、その ID のレコードを DB でも確認しましょう。",
-        tells: "SQL をログに出す設定なのに UPDATE の行が無ければ、更新処理まで届いていません。行はあるのに DB が変わっていなければ、別の ID を更新した、コミットされていない、読み書きで別の DB を見ている、などが疑わしいです。",
+        tells: "SQL をログに出す設定なのに UPDATE の行が無ければ、UPDATE は実行されていません。行はあるのに DB が変わっていなければ、別の ID を更新した、コミットされていない、読み書きで別の DB を見ている、などが疑わしいです。",
         links: [
           { label: "トラブル例：件数・更新結果がおかしい", to: "/tracks/troubleshoot/p-data" },
           { label: "アプリのログで処理を追う", to: "/tracks/troubleshoot/log-follow" },

@@ -3578,8 +3578,8 @@ public class SlackNotificationService {
           type: "table",
           headers: ["箇所", "いま", "修正の要否"],
           rows: [
-            ["`RequestService.approve`", "メール通知のみ", "要修正。Slack 通知の呼び出しを追加"],
-            ["`application.yml`", "Slack 関連の設定なし", "要追加"],
+            ["`RequestService.approve`", "メール通知のみ", "要修正。Slack 通知を追加する。コミットのあとで送るなら、ここではイベントの発行だけを追加する"],
+            ["`application.yml`", "Slack 関連の設定なし", "要追加。`app.slack.webhook-url` に `${SLACK_WEBHOOK_URL}` を書く"],
             ["通知を送るタイミング", "（メールは）トランザクションの中で送る", "コミットのあとで送るかを依頼者と決める"],
             ["Slack 通知サービス（新規）", "存在しない", "新規作成。`RestTemplate` などで呼び出す"],
             ["失敗時の扱い", "（メールは）失敗を握りつぶす", "同じ方針でよいか依頼者へ確認"],

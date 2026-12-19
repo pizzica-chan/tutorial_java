@@ -1116,7 +1116,7 @@ public LocalDate dueDate(Long requestId, Long userId) {
           type: "callout",
           kind: "trap",
           title: "`wait` で待っているスレッドの `- locked` は、持ち主ではない",
-          text: "`Object.wait()` を呼んだスレッドは待っている間、そのロックを手放しています。それでもスタックには `Object.wait` の at 行、`- waiting on` の行、`wait` を呼んだメソッドの at 行、`- locked <0x...>` の行が順に出ます。この `- locked` のロックは持っていません。`- locked` で探して見つけたスレッドがこの並びなら、ほかに同じアドレスの `- locked` を持つスレッドを探しましょう。申請くんでは、`Finalizer` のスレッドがこの形で出ます。",
+          text: "`Object.wait()` を呼んだスレッドは待っている間、そのロックを手放しています。それでもスタックには `Object.wait` の at 行、`- waiting on` の行、`wait` を呼んだメソッドの at 行、`- locked <0x...>` の行が順に出ます。この `- locked` のロックは持っていません。`- locked` で探して見つけたスレッドがこの並びなら、ほかに同じアドレスの `- locked` を持つスレッドを探しましょう。同じスレッドでも、もっと下にある別のアドレスの `- locked` のロックは、持ったままです。申請くんでは、`Finalizer` のスレッドがこの形で出ます。",
         },
         {
           type: "callout",
