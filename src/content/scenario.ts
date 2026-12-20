@@ -395,7 +395,7 @@ requestService.approve(id, user.getId());`,
           text: "このシナリオの要点",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "固有の文言があるときは、それが最短の検索語",
             "「エラーが発生しました」だけだとヒットが多すぎる。前後の文やキー名も試す",
@@ -2352,7 +2352,7 @@ ls: cannot access '/var/www/html/css/': No such file or directory`,
           text: "このシナリオの要点",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "見た目の崩れは、先に静的ファイルのステータスコードを確認しましょう",
             "HTML が 200 でも CSS が 404 なら、404 になっている静的ファイルの配信設定を疑う",
