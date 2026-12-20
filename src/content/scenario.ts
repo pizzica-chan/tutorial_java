@@ -107,7 +107,7 @@ export const scenarioTrack: Track = {
           text: "この `submit` のハンドラは `id=\"csrfToken\"` の要素から CSRF トークンを読み、フォームの `_csrf` に入れ直してから送信する作りです。開いた `list.js` を、承認ボタンを押したときの流れに沿って読むと次のとおりです。",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "`event.preventDefault();` のあと、`const tokenEl = document.getElementById(\"csrfToken\");` で id が `csrfToken` の要素を探し、結果を tokenEl に入れる",
             "その次の行 `const token = tokenEl.value;` で `tokenEl.value` を読もうとしてエラーになる",
@@ -141,7 +141,7 @@ export const scenarioTrack: Track = {
           text: "このシナリオの要点",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "ボタンを押しても反応が無いときは、まず Network タブで新しいリクエストが出たかを見る",
             "リクエストが無く Console に JS エラーがあるなら、サーバより先にフロントを疑う",
@@ -287,7 +287,7 @@ WHERE id = 16;`,
           text: "このシナリオの要点",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "POST が 500 なら、操作時刻のサーバログを先に見る。「エラーが発生しました」だけでは原因は分からない",
             "スタックトレースでは、まず自分たちが書いたコードの最初の at 行を探し、そこからソースを開く",
@@ -916,7 +916,7 @@ WHERE (applicant_id = 7 OR approver_id = 7);`,
           text: "このシナリオの要点",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "GET が 200 で件数が違うなら、コード通読より先に、実行された SQL とその条件のレコードを見る",
             "同じ SQL を、アプリが接続している DB で実行し、画面と同じ 0 件なら、コードよりその DB のレコードを疑う",
@@ -1184,7 +1184,7 @@ public String history(
           text: "このシナリオの要点",
         },
         {
-          type: "ul",
+          type: "ol",
           items: [
             "件数がおかしくても 200 なら、検索結果の元になっている変数から追う",
             "MyBatis の SQL を DB で実行し、画面と同じなら、その SQL の条件を疑う",
